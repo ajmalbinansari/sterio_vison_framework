@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="/static/style.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-cube"></i>
+            <span>Stereo Vision Framework</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="/modules" class="nav-link">
+                <i class="fas fa-puzzle-piece"></i> Modules
+            </a>
+            <a href="/pipeline" class="nav-link">
+                <i class="fas fa-project-diagram"></i> Pipeline
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>{{ title }}</h1>
+            <p>Modular framework for 3D coordinate detection using stereo vision</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- System Status Card -->
+            <div class="card status-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-heartbeat"></i> System Status</h3>
+                </div>
+                <div class="card-body">
+                    <div class="status-item">
+                        <span class="status-label">Framework:</span>
+                        <span class="status-value online">Online</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Modules:</span>
+                        <span class="status-value" id="modules-count">0 Loaded</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Pipeline:</span>
+                        <span class="status-value idle" id="pipeline-status">Idle</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card actions-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <button class="action-btn primary" onclick="navigateTo('/modules')">
+                        <i class="fas fa-puzzle-piece"></i>
+                        Manage Modules
+                    </button>
+                    <button class="action-btn secondary" onclick="navigateTo('/pipeline')">
+                        <i class="fas fa-project-diagram"></i>
+                        Configure Pipeline
+                    </button>
+                    <button class="action-btn accent" onclick="openApiDocs()">
+                        <i class="fas fa-code"></i>
+                        API Documentation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Framework Info Card -->
+            <div class="card info-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-info-circle"></i> Framework Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Version</div>
+                            <div class="info-value">1.0.0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Architecture</div>
+                            <div class="info-value">Modular</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Platform</div>
+                            <div class="info-value">macOS Apple Silicon</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Purpose</div>
+                            <div class="info-value">3D Coordinate Detection</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Card -->
+            <div class="card activity-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list" id="activity-list">
+                        <div class="activity-item">
+                            <i class="fas fa-play activity-icon"></i>
+                            <span>Framework started successfully</span>
+                            <small class="activity-time">Just now</small>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-cog activity-icon"></i>
+                            <span>Configuration loaded</span>
+                            <small class="activity-time">Just now</small>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-check activity-icon"></i>
+                            <span>System health check passed</span>
+                            <small class="activity-time">Just now</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSystemStatus();
+            setActiveNavLink();
+        });
+    </script>
+</body>
+</html>

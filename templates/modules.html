@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="/static/style.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-cube"></i>
+            <span>Stereo Vision Framework</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="/modules" class="nav-link active">
+                <i class="fas fa-puzzle-piece"></i> Modules
+            </a>
+            <a href="/pipeline" class="nav-link">
+                <i class="fas fa-project-diagram"></i> Pipeline
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>{{ title }}</h1>
+            <p>Manage and configure framework modules</p>
+        </div>
+
+        <div class="modules-container">
+            <!-- Module Categories -->
+            <div class="module-categories">
+                <div class="category-card" data-category="stereo_vision">
+                    <div class="category-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3>Stereo Vision</h3>
+                    <p>Camera calibration, rectification, and disparity calculation</p>
+                    <div class="category-count">0 modules</div>
+                </div>
+
+                <div class="category-card" data-category="object_detection">
+                    <div class="category-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Object Detection</h3>
+                    <p>YOLO, CNN, and other detection algorithms</p>
+                    <div class="category-count">0 modules</div>
+                </div>
+
+                <div class="category-card" data-category="coordinate_3d">
+                    <div class="category-icon">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <h3>3D Coordinates</h3>
+                    <p>Triangulation and 3D coordinate calculation</p>
+                    <div class="category-count">0 modules</div>
+                </div>
+
+                <div class="category-card" data-category="visualization">
+                    <div class="category-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Visualization</h3>
+                    <p>2D and 3D visualization tools</p>
+                    <div class="category-count">0 modules</div>
+                </div>
+            </div>
+
+            <!-- Module List -->
+            <div class="modules-list-container">
+                <div class="list-header">
+                    <h3>Available Modules</h3>
+                    <button class="btn primary" onclick="showAddModuleDialog()">
+                        <i class="fas fa-plus"></i> Add Module
+                    </button>
+                </div>
+
+                <div class="modules-list" id="modules-list">
+                    <div class="empty-state">
+                        <i class="fas fa-puzzle-piece empty-icon"></i>
+                        <h3>No Modules Available</h3>
+                        <p>Start by adding modules to build your stereo vision pipeline.</p>
+                        <button class="btn primary" onclick="showAddModuleDialog()">
+                            <i class="fas fa-plus"></i> Add Your First Module
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Details Panel -->
+        <div class="module-details-panel" id="module-details-panel">
+            <div class="panel-header">
+                <h3 id="module-name">Module Details</h3>
+                <button class="close-btn" onclick="closeModuleDetails()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="panel-body" id="module-details-body">
+                <p>Select a module to view details</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Module Dialog -->
+    <div class="modal" id="add-module-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Module</h3>
+                <button class="close-btn" onclick="closeAddModuleDialog()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="add-module-form">
+                    <div class="form-group">
+                        <label for="module-type">Module Type</label>
+                        <select id="module-type" required>
+                            <option value="">Select module type...</option>
+                            <option value="stereo_vision">Stereo Vision</option>
+                            <option value="object_detection">Object Detection</option>
+                            <option value="coordinate_3d">3D Coordinates</option>
+                            <option value="visualization">Visualization</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="module-name-input">Module Name</label>
+                        <input type="text" id="module-name-input" placeholder="Enter module name..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="module-description">Description</label>
+                        <textarea id="module-description" placeholder="Module description..." rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" onclick="closeAddModuleDialog()">Cancel</button>
+                <button class="btn primary" onclick="addModule()">Add Module</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadModules();
+            setActiveNavLink();
+        });
+    </script>
+</body>
+</html>
