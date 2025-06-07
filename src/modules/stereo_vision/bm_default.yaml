@@ -1,0 +1,88 @@
+# config/modules/stereo_vision/bm_default.yaml
+
+# BM Stereo Vision Module Configuration  
+# Block Matching algorithm - faster but less accurate than SGBM
+# Good for real-time applications with moderate accuracy requirements
+
+module:
+  name: "BM-Processor"
+  type: "stereo_vision"
+  version: "1.0.0"
+  description: "Block Matching stereo processor for real-time applications"
+
+# BM Algorithm Parameters
+algorithm:
+  type: "BM"
+  
+# Disparity Computation Settings (optimized for speed)
+disparity:
+  block_size: 15           # Must be odd, range: 5-21 (larger = smoother but slower)
+  num_disparities: 64      # Must be divisible by 16, range: 16-256 (smaller = faster)
+  min_disparity: 0         # Minimum disparity offset
+  
+# BM-Specific Parameters
+block_matching:
+  uniqueness_ratio: 15     # Margin in % (higher = more strict matching)
+  texture_threshold: 10    # Minimum texture in block (higher = ignore low-texture areas)
+  
+# Preprocessing Parameters
+preprocessing:
+  prefilter_type: "XSOBEL"       # XSOBEL or NORMALIZED_RESPONSE
+  prefilter_size: 9              # Size of averaging window (must be odd)
+  prefilter_cap: 31              # Upper bound for prefiltered pixels
+  smaller_block_size: 0          # If >0, use smaller blocks in textured areas
+  
+# Noise Filtering (less aggressive than SGBM for speed)
+filtering:
+  speckle_window_size: 100       # Size of neighborhood for speckle filtering
+  speckle_range: 2               # Maximum disparity variation in speckle region
+  disp12_max_diff: -1            # Maximum difference in LR-RL check (-1 = disabled)
+  
+# Performance Settings (optimized for M4 Pro)
+performance:
+  optimize_for_speed: true       # Enable speed optimizations
+  num_threads: 8                 # Optimal for M4 Pro
+  enable_preprocessing: true     # Enable histogram equalization
+  
+# Calibration Settings (same as SGBM)
+calibration:
+  min_calibration_images: 10
+  chessboard:
+    cols: 9
+    rows: 6
+    square_size: 25.0
+  quality_threshold: 0.5
+  auto_save: true
+  save_format: "yaml"
+
+# 3D Reconstruction Settings
+reconstruction:
+  coordinate_system: "camera"
+  units: "mm"
+  depth_range:
+    min: 100
+    max: 2000                    # Shorter range for BM (less accurate at distance)
+  point_cloud:
+    max_points: 50000            # Fewer points for real-time processing
+    downsample: true
+    voxel_size: 2.0              # Larger voxels for speed
+    
+# Validation Settings (relaxed for speed)
+validation:
+  enable_depth_validation: true
+  max_depth_error: 100.0         # More lenient error tolerance
+  min_confidence: 0.2            # Lower confidence threshold
+  outlier_threshold: 3.0         # More permissive outlier removal
+  
+# Application-Specific Settings
+application:
+  target_fps: 15                 # Target frame rate for real-time processing
+  latency_priority: true         # Prioritize low latency over accuracy
+  adaptive_parameters: true      # Adjust parameters based on scene complexity
+  
+# Hardware Optimization
+hardware:
+  platform: "macos_silicon"
+  optimize_for_m4: true
+  prefer_cpu: true               # BM is CPU-optimized
+  memory_limit_mb: 4096          # Lower memory usage than SGBM

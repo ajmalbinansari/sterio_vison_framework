@@ -1,0 +1,58 @@
+{
+  "timestamp": "2025-06-07T11:51:09.462164",
+  "summary": {
+    "total_tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "crashed": 0,
+    "success_rate": 100.0
+  },
+  "detailed_results": {
+    "test_module_discovery": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.414557"
+    },
+    "test_module_registration": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.414966"
+    },
+    "test_module_creation": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.416121"
+    },
+    "test_module_swapping": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.420613"
+    },
+    "test_interface_compliance": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.421095"
+    },
+    "test_configuration_management": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.423762"
+    },
+    "test_performance_comparison": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.459702"
+    },
+    "test_error_handling": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.460541"
+    },
+    "test_extensibility": {
+      "status": "PASSED",
+      "timestamp": "2025-06-07T11:51:09.461041"
+    }
+  },
+  "performance_comparison": {
+    "SGBM-Processor": {
+      "processing_time": 0.026695966720581055,
+      "algorithm": "SGBM"
+    },
+    "BM-Processor": {
+      "processing_time": 0.005316734313964844,
+      "algorithm": "BM"
+    }
+  }
+}

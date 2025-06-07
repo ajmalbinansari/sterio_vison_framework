@@ -22,11 +22,11 @@ class StereoImagePair:
 @dataclass
 class CalibratedImagePair(StereoImagePair):
     """Stereo pair with calibration applied"""
-    camera_matrix_left: np.ndarray   # Shape: (3, 3)
-    camera_matrix_right: np.ndarray  # Shape: (3, 3)
-    distortion_left: np.ndarray      # Shape: (5,) or (8,)
-    distortion_right: np.ndarray     # Shape: (5,) or (8,)
-    rotation_matrix: np.ndarray      # Shape: (3, 3)
-    translation_vector: np.ndarray   # Shape: (3,)
-    essential_matrix: np.ndarray     # Shape: (3, 3)
-    fundamental_matrix: np.ndarray   # Shape: (3, 3)
+    camera_matrix_left: np.ndarray = None   # Shape: (3, 3)
+    camera_matrix_right: np.ndarray = None  # Shape: (3, 3)
+    distortion_left: np.ndarray = None      # Shape: (5,) or (8,)
+    distortion_right: np.ndarray = None     # Shape: (5,) or (8,)
+    rotation_matrix: np.ndarray = None      # Shape: (3, 3)
+    translation_vector: np.ndarray = None   # Shape: (3,)
+    essential_matrix: np.ndarray = None     # Shape: (3, 3)
+    fundamental_matrix: np.ndarray = None   # Shape: (3, 3)

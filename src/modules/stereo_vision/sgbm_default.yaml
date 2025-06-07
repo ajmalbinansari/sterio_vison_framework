@@ -1,0 +1,84 @@
+# config/modules/stereo_vision/sgbm_default.yaml
+
+# SGBM Stereo Vision Module Configuration
+# Optimized for Apple Silicon (M4 Pro) and soda can detection
+
+module:
+  name: "SGBM-Processor"
+  type: "stereo_vision"
+  version: "1.0.0"
+  description: "Semi-Global Block Matching stereo processor"
+
+# SGBM Algorithm Parameters
+algorithm:
+  type: "SGBM"
+  mode: "SGBM"  # Options: SGBM, HH, SGBM_3WAY
+  
+# Disparity Computation Settings
+disparity:
+  block_size: 15           # Must be odd, range: 5-21
+  num_disparities: 96      # Must be divisible by 16, range: 16-256
+  min_disparity: 0         # Minimum disparity offset
+  
+# Smoothness Parameters
+smoothness:
+  p1: 8                    # Penalty for disparity changes (will be auto-calculated if 0)
+  p2: 32                   # Penalty for large disparity changes (will be auto-calculated if 0)
+  uniqueness_ratio: 10     # Margin in % by which best match beats 2nd best
+  
+# Noise Filtering
+filtering:
+  speckle_window_size: 50  # Size of neighborhood for speckle filtering (0 = disabled)
+  speckle_range: 1         # Maximum disparity variation in speckle region
+  disp12_max_diff: 1       # Maximum difference in disparity check
+  prefilter_cap: 63        # Truncation of pixel values after pre-filtering
+  
+# Apple Silicon Optimizations
+performance:
+  use_opencl: false        # Disable OpenCL (not available on macOS)
+  num_threads: 8           # Optimal for M4 Pro (8 performance cores)
+  enable_optimizations: true
+
+# Calibration Settings
+calibration:
+  min_calibration_images: 10
+  max_calibration_images: 50
+  chessboard:
+    cols: 9                # Inner corners (not squares!)
+    rows: 6                # Inner corners (not squares!)
+    square_size: 25.0      # Size in mm
+  quality_threshold: 0.5   # Minimum acceptable reprojection error
+  auto_save: true
+  save_format: "yaml"      # Options: yaml, json, npz
+
+# 3D Reconstruction Settings  
+reconstruction:
+  coordinate_system: "camera"  # Options: camera, world
+  units: "mm"                  # Options: mm, cm, m
+  depth_range:
+    min: 100                   # Minimum depth in mm
+    max: 3000                  # Maximum depth in mm
+  point_cloud:
+    max_points: 100000         # Maximum points in point cloud
+    downsample: true           # Enable point cloud downsampling
+    voxel_size: 1.0           # Voxel size for downsampling (mm)
+
+# Validation and Quality Control
+validation:
+  enable_depth_validation: true
+  max_depth_error: 50.0        # Maximum acceptable depth error in mm
+  min_confidence: 0.3          # Minimum confidence threshold
+  outlier_threshold: 2.0       # Standard deviations for outlier removal
+
+# Logging and Debug
+logging:
+  level: "INFO"               # DEBUG, INFO, WARNING, ERROR
+  save_intermediate: false    # Save intermediate processing results
+  benchmark: true             # Enable performance benchmarking
+
+# Hardware-Specific Settings (macOS Apple Silicon)
+hardware:
+  platform: "macos_silicon"
+  optimize_for_m4: true
+  memory_limit_mb: 8192      # Memory limit for processing
+  enable_metal: false        # Metal acceleration (future enhancement)
