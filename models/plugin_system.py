@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from abc import ABC, abstractmethod
 from datetime import datetime
 
+from src.core.interfaces.calibration import ICalibrationModule
+
 # Fix import paths
 current_dir = Path(__file__).parent.parent
 if str(current_dir) not in sys.path:
@@ -23,11 +25,12 @@ try:
     from src.core.interfaces.object_detection import (
         IObjectDetector, IBoundingBoxDetector, ISegmentationDetector
     )
+    from src.core.interfaces.calibration import ICalibrationModule
     from src.core.data_structures.detection_data import DetectionSet
     INTERFACES_AVAILABLE = True
-    print("✅ Successfully imported object detection interfaces")
+    print("✅ Successfully imported both object detection and calibration interfaces")
 except ImportError as e:
-    print(f"⚠️  Could not import object detection interfaces: {e}")
+    print(f"⚠️  Could not import interfaces: {e}")
     
     # Placeholder classes
     class IObjectDetector: 
@@ -46,25 +49,32 @@ except ImportError as e:
     class ISegmentationDetector(IObjectDetector): 
         def get_mask_threshold(self): return 0.5
         def set_mask_threshold(self, threshold): pass
+    
+    class ICalibrationModule:  # ✅ ADDED
+        def calibrate(self, input): pass
+        def detect_pattern(self, image, pattern): pass
+        def validate_calibration(self, results, images): return {}
+        def get_supported_patterns(self): return []
         
     class DetectionSet: pass
     INTERFACES_AVAILABLE = False
 
 
 class ModuleType(Enum):
-    """Supported module types - OBJECT DETECTION ONLY for now"""
+    """Supported module types - BOTH object detection AND calibration"""
     OBJECT_DETECTION = "object_detection"
+    CALIBRATION = "calibration"  # ✅ ENABLED
 
 
 @dataclass
 class PluginMetadata:
-    """Plugin metadata for object detection"""
+    """Plugin metadata for both object detection and calibration"""
     name: str
     version: str
     description: str
     author: str
     module_type: ModuleType
-    implementation_type: str = "default"  # bbox, segmentation, etc.
+    implementation_type: str = "default"  # bbox, segmentation, opencv, etc.
     dependencies: List[str] = field(default_factory=list)
     license: str = "MIT"
     supported_formats: List[str] = field(default_factory=list)
@@ -87,19 +97,21 @@ class PluginInfo:
 
 
 class PluginDiscoveryModel:
-    """Object Detection Plugin Discovery System"""
+    """Plugin Discovery System - BOTH Object Detection AND Calibration"""
     
     def __init__(self, plugins_root: str = "plugins"):
         self.plugins_root = Path(plugins_root)
         
-        # Only object detection interface
+        # ✅ FIXED: Support both module types
         self.MODULE_INTERFACES = {
             ModuleType.OBJECT_DETECTION: IObjectDetector,
+            ModuleType.CALIBRATION: ICalibrationModule,  # ✅ ADDED
         }
         
-        # Plugin storage - only object detection
+        # ✅ FIXED: Plugin storage for BOTH types
         self.available_plugins: Dict[ModuleType, Dict[str, PluginInfo]] = {
-            ModuleType.OBJECT_DETECTION: {}
+            ModuleType.OBJECT_DETECTION: {},
+            ModuleType.CALIBRATION: {}  # ✅ ADDED
         }
         
         # Active plugin instances
@@ -118,60 +130,88 @@ class PluginDiscoveryModel:
         self._ensure_plugins_directory()
     
     def _ensure_plugins_directory(self) -> None:
-        """Create object detection plugins directory"""
+        """Create both object detection AND calibration plugins directories"""
+        # Object detection directory
         od_dir = self.plugins_root / "object_detection"
         od_dir.mkdir(parents=True, exist_ok=True)
         
-        init_file = od_dir / "__init__.py"
-        if not init_file.exists():
-            init_file.write_text("# Object Detection Plugin module\n")
+        od_init = od_dir / "__init__.py"
+        if not od_init.exists():
+            od_init.write_text("# Object Detection Plugin module\n")
+        
+        # ✅ ADDED: Calibration directory
+        cal_dir = self.plugins_root / "calibration"
+        cal_dir.mkdir(parents=True, exist_ok=True)
+        
+        cal_init = cal_dir / "__init__.py"
+        if not cal_init.exists():
+            cal_init.write_text("# Calibration Plugin module\n")
+        
+        print(f"✅ Plugin directories ensured: {od_dir}, {cal_dir}")
     
     def discover_plugins(self) -> Dict[str, Any]:
-        """Discover object detection plugins"""
-        print("Starting object detection plugin discovery...")
+        """Discover BOTH object detection AND calibration plugins"""
+        print("Starting plugin discovery for BOTH object detection and calibration...")
         
-        # Clear previous results
-        self.available_plugins = {ModuleType.OBJECT_DETECTION: {}}
+        # ✅ FIXED: Clear previous results for BOTH types
+        self.available_plugins = {
+            ModuleType.OBJECT_DETECTION: {},
+            ModuleType.CALIBRATION: {}  # ✅ ADDED
+        }
         self.discovery_errors.clear()
         self.validation_errors.clear()
         
-        # Only scan object detection
-        module_dir = self.plugins_root / "object_detection"
-        found_count = 0
-        error_count = 0
+        total_found = 0
+        total_errors = 0
         
-        if module_dir.exists():
-            print("Scanning object_detection plugins...")
+        # ✅ FIXED: Scan BOTH module types
+        for module_type in [ModuleType.OBJECT_DETECTION, ModuleType.CALIBRATION]:
+            module_dir = self.plugins_root / module_type.value
+            print(f"🔍 Scanning {module_type.value} plugins in {module_dir}...")
             
-            if INTERFACES_AVAILABLE:
-                found_count, error_count = self._discover_od_plugins_with_validation(module_dir)
+            if module_dir.exists():
+                if INTERFACES_AVAILABLE:
+                    found_count, error_count = self._discover_plugins_with_validation(module_dir, module_type)
+                else:
+                    found_count, error_count = self._discover_plugins_basic(module_dir, module_type)
+                
+                total_found += found_count
+                total_errors += error_count
+                print(f"✅ {module_type.value}: {found_count} plugins found, {error_count} errors")
             else:
-                found_count, error_count = self._discover_od_plugins_basic(module_dir)
+                print(f"⚠️ Directory not found: {module_dir}")
         
         # Update discovery metadata
         self.last_discovery_time = datetime.now()
         self.discovery_count += 1
         
-        plugins_found = list(self.available_plugins[ModuleType.OBJECT_DETECTION].keys())
+        # Get plugins found by type
+        plugins_by_type = {}
+        for module_type in [ModuleType.OBJECT_DETECTION, ModuleType.CALIBRATION]:
+            plugins_found = list(self.available_plugins[module_type].keys())
+            plugins_by_type[module_type.value] = plugins_found
         
         discovery_summary = {
-            "total_plugins_found": found_count,
-            "total_errors": error_count,
+            "total_plugins_found": total_found,
+            "total_errors": total_errors,
             "discovery_time": self.last_discovery_time.strftime("%Y-%m-%d %H:%M:%S"),
             "discovery_count": self.discovery_count,
             "interfaces_available": INTERFACES_AVAILABLE,
-            "plugins_by_type": {
-                "object_detection": plugins_found
-            }
+            "plugins_by_type": plugins_by_type
         }
         
-        print(f"Object detection plugin discovery complete: {found_count} plugins found, {error_count} errors")
-        print(f"Found plugins: {plugins_found}")
+        print(f"🎉 Plugin discovery complete: {total_found} total plugins found, {total_errors} errors")
+        print(f"📊 Object Detection: {len(plugins_by_type['object_detection'])} plugins")
+        print(f"📊 Calibration: {len(plugins_by_type['calibration'])} plugins")
         return discovery_summary
     
-    def _discover_od_plugins_with_validation(self, module_dir: Path) -> Tuple[int, int]:
-        """Discover object detection plugins with validation"""
-        expected_interface = IObjectDetector
+    def _discover_plugins_with_validation(self, module_dir: Path, module_type: ModuleType) -> Tuple[int, int]:
+        """Discover plugins with validation for specific module type"""
+        expected_interface = self.MODULE_INTERFACES.get(module_type)
+        if not expected_interface:
+            print(f"❌ No interface defined for {module_type}")
+            return 0, 1
+        
         found_count = 0
         error_count = 0
         
@@ -183,16 +223,16 @@ class PluginDiscoveryModel:
                 plugin_classes = self._load_plugins_from_file(plugin_file, expected_interface)
                 
                 for plugin_class in plugin_classes:
-                    plugin_info = self._create_plugin_info(plugin_class, str(plugin_file))
+                    plugin_info = self._create_plugin_info(plugin_class, str(plugin_file), module_type)
                     
                     if plugin_info.validation_errors:
                         self.validation_errors[plugin_info.metadata.name] = plugin_info.validation_errors
                         error_count += 1
-                        print(f"⚠️  Validation errors for {plugin_info.metadata.name}: {plugin_info.validation_errors}")
+                        print(f"⚠️ Validation errors for {plugin_info.metadata.name}: {plugin_info.validation_errors}")
                     else:
-                        self.available_plugins[ModuleType.OBJECT_DETECTION][plugin_info.metadata.name] = plugin_info
+                        self.available_plugins[module_type][plugin_info.metadata.name] = plugin_info
                         found_count += 1
-                        print(f"✅ Discovered OD plugin: {plugin_info.metadata.name} ({plugin_info.metadata.implementation_type})")
+                        print(f"✅ Discovered {module_type.value} plugin: {plugin_info.metadata.name} ({plugin_info.metadata.implementation_type})")
                     
             except Exception as e:
                 error_msg = f"Error loading {plugin_file}: {str(e)}"
@@ -262,8 +302,8 @@ class PluginDiscoveryModel:
         
         return plugin_classes
     
-    def _create_plugin_info(self, plugin_class: Type, file_path: str) -> PluginInfo:
-        """Create PluginInfo with validation"""
+    def _create_plugin_info(self, plugin_class: Type, file_path: str, expected_module_type: ModuleType) -> PluginInfo:
+        """Create PluginInfo with validation for specific module type"""
         validation_errors = []
         metadata = None
         
@@ -275,8 +315,8 @@ class PluginDiscoveryModel:
                 
                 if not isinstance(metadata, PluginMetadata):
                     validation_errors.append("metadata property must return PluginMetadata instance")
-                elif metadata.module_type != ModuleType.OBJECT_DETECTION:
-                    validation_errors.append(f"Module type must be OBJECT_DETECTION, got {metadata.module_type.value}")
+                elif metadata.module_type != expected_module_type:
+                    validation_errors.append(f"Module type must be {expected_module_type.value}, got {metadata.module_type.value}")
             else:
                 plugin_name = plugin_class.__name__.lower().replace('plugin', '')
                 metadata = PluginMetadata(
@@ -284,12 +324,18 @@ class PluginDiscoveryModel:
                     version="1.0.0",
                     description=f"Auto-generated metadata for {plugin_class.__name__}",
                     author="Unknown",
-                    module_type=ModuleType.OBJECT_DETECTION
+                    module_type=expected_module_type
                 )
                 validation_errors.append("Plugin should implement metadata property")
             
-            # Validate required methods
-            required_methods = ['load_model', 'detect_objects', 'set_confidence_threshold', 'set_target_classes', 'get_performance_metrics']
+            # ✅ ADDED: Module-specific validation
+            if expected_module_type == ModuleType.OBJECT_DETECTION:
+                required_methods = ['load_model', 'detect_objects', 'set_confidence_threshold', 'set_target_classes', 'get_performance_metrics']
+            elif expected_module_type == ModuleType.CALIBRATION:
+                required_methods = ['calibrate', 'detect_pattern', 'validate_calibration', 'get_supported_patterns']
+            else:
+                required_methods = []
+            
             for method_name in required_methods:
                 if not hasattr(temp_instance, method_name):
                     validation_errors.append(f"Missing required method: {method_name}")
@@ -303,7 +349,7 @@ class PluginDiscoveryModel:
                 version="unknown",
                 description="Error during metadata extraction",
                 author="unknown", 
-                module_type=ModuleType.OBJECT_DETECTION
+                module_type=expected_module_type
             )
         
         return PluginInfo(
@@ -325,7 +371,7 @@ class PluginDiscoveryModel:
     
     # Plugin query methods
     def get_plugins_by_type(self, module_type: ModuleType) -> Dict[str, PluginInfo]:
-        """Get object detection plugins"""
+        """Get plugins by type - now supports both OD and calibration"""
         return self.available_plugins.get(module_type, {}).copy()
     
     def get_plugins_by_implementation(self, module_type: ModuleType, implementation_type: str) -> Dict[str, PluginInfo]:

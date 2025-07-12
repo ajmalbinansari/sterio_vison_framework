@@ -1,13 +1,14 @@
-# views/main_view.py (updated)
+# views/main_view.py (FIXED - Enhanced Calibration Integration)
 """
-Enhanced main view with plugin management and object detection
+Enhanced main view with proper calibration callback registration
 """
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
-from typing import Callable, Optional, Dict, Any
+from typing import Callable, Optional, Dict, Any, List
 from abc import ABC, abstractmethod
 from .plugin_view import PluginView
 from .object_detection_view import ObjectDetectionView
+from .calibration_view import CalibrationView
 
 class IMainView(ABC):
     """Interface for main view"""
@@ -21,7 +22,7 @@ class IMainView(ABC):
         pass
 
 class MainView(IMainView):
-    """Enhanced main view with plugin management and object detection"""
+    """Enhanced main view with plugin management, object detection, and calibration"""
     
     def __init__(self, root: tk.Tk):
         self.root = root
@@ -34,6 +35,7 @@ class MainView(IMainView):
         self.notebook: Optional[ttk.Notebook] = None
         self.plugin_view: Optional[PluginView] = None
         self.detection_view: Optional[ObjectDetectionView] = None
+        self.calibration_view: Optional[CalibrationView] = None
     
     def register_callback(self, event: str, callback: Callable) -> None:
         """Register callback for UI events"""
@@ -78,6 +80,13 @@ class MainView(IMainView):
         file_menu.add_separator()
         file_menu.add_command(label="Exit", command=self._on_closing)
         
+        # Calibration menu
+        calibration_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="Calibration", menu=calibration_menu)
+        calibration_menu.add_command(label="Stereo Calibration", command=self._trigger_callback('show_calibration'))
+        calibration_menu.add_separator()
+        calibration_menu.add_command(label="Camera Manager", command=self._trigger_callback('show_camera_manager'))
+        
         # Object Detection menu
         detection_menu = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="Object Detection", menu=detection_menu)
@@ -120,51 +129,26 @@ class MainView(IMainView):
         self.notebook.add(editor_frame, text="Editor")
         self._create_editor_content(editor_frame)
         
+        # ✅ ENHANCED: Calibration tab (moved before detection for better workflow)
+        calibration_frame = ttk.Frame(self.notebook)
+        self.notebook.add(calibration_frame, text="Calibration")
+        self.calibration_view = CalibrationView(calibration_frame)
+        print("✅ CalibrationView created in main_view")
+        
         # Object Detection tab
         detection_frame = ttk.Frame(self.notebook)
         self.notebook.add(detection_frame, text="Object Detection")
         self.detection_view = ObjectDetectionView(detection_frame)
+        print("✅ ObjectDetectionView created in main_view")
         
         # Plugin management tab
         plugin_frame = ttk.Frame(self.notebook)
         self.notebook.add(plugin_frame, text="Plugin Manager")
         self.plugin_view = PluginView(plugin_frame)
+        print("✅ PluginView created in main_view")
         
-        # Register callbacks
-        self._register_detection_callbacks()
-        self._register_plugin_callbacks()
-    
-    
-    def _register_detection_callbacks(self):
-        """Register object detection view callbacks - FIXED VERSION"""
-        if self.detection_view:
-            # These callbacks don't need arguments - use _trigger_callback
-            self.detection_view.register_callback('refresh_plugins', self._trigger_callback('refresh_plugins'))
-            
-            # These callbacks need arguments - register directly from controller
-            if 'detection_plugin_selected' in self.callbacks:
-                self.detection_view.register_callback('plugin_selected', self.callbacks['detection_plugin_selected'])
-            
-            if 'detection_started' in self.callbacks:
-                self.detection_view.register_callback('detection_started', self.callbacks['detection_started'])
-                
-            if 'detection_stopped' in self.callbacks:
-                self.detection_view.register_callback('detection_stopped', self.callbacks['detection_stopped'])
-                
-            # This is the critical one that needs the frame argument
-            if 'detect_frame' in self.callbacks:
-                self.detection_view.register_callback('detect_frame', self.callbacks['detect_frame'])
-                
-            if 'update_detection_settings' in self.callbacks:
-                self.detection_view.register_callback('update_detection_settings', self.callbacks['update_detection_settings'])
-    
-    def _register_plugin_callbacks(self):
-        """Register plugin view callbacks"""
-        if self.plugin_view:
-            self.plugin_view.register_callback('refresh_plugins', self._trigger_callback('refresh_plugins'))
-            self.plugin_view.register_callback('load_plugin', self._trigger_callback('load_plugin'))
-            self.plugin_view.register_callback('plugin_settings', self._trigger_callback('plugin_settings'))
-            self.plugin_view.register_callback('plugin_double_click', self._trigger_callback('plugin_double_click'))
+        # Note: Callbacks will be registered by the controller after view creation
+        print("✅ All view components created, ready for callback registration")
     
     def _create_toolbar(self, parent: ttk.Frame) -> None:
         """Create toolbar"""
@@ -177,6 +161,7 @@ class MainView(IMainView):
         
         ttk.Separator(toolbar_frame, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
         
+        ttk.Button(toolbar_frame, text="Calibration", command=self._trigger_callback('show_calibration')).pack(side=tk.LEFT, padx=(0, 5))
         ttk.Button(toolbar_frame, text="Object Detection", command=self._trigger_callback('show_object_detection')).pack(side=tk.LEFT, padx=(0, 5))
         ttk.Button(toolbar_frame, text="Refresh Plugins", command=self._trigger_callback('refresh_plugins')).pack(side=tk.LEFT, padx=(0, 5))
         ttk.Button(toolbar_frame, text="Settings", command=self._trigger_callback('show_settings')).pack(side=tk.LEFT)
@@ -214,17 +199,55 @@ class MainView(IMainView):
             '<Control-o>': 'file_open',
             '<Control-s>': 'file_save',
             '<F5>': 'refresh_plugins',
+            '<Control-c>': 'show_calibration',
             '<Control-d>': 'show_object_detection'
         }
         
         for shortcut, callback_name in shortcuts.items():
             self.root.bind(shortcut, lambda e, cb=callback_name: self._trigger_callback(cb)())
     
-    # Object Detection methods
+    # ============================================================================
+    # CALIBRATION METHODS - ENHANCED
+    # ============================================================================
+    
+    def show_calibration_tab(self) -> None:
+        """Switch to calibration tab"""
+        if self.notebook:
+            self.notebook.select(1)  # Calibration tab is index 1 (after editor)
+            print("✅ Switched to calibration tab")
+    
+    def update_calibration_status(self, message: str) -> None:
+        """Update calibration status"""
+        if self.calibration_view:
+            self.calibration_view.update_status(message)
+            print(f"🎯 Calibration status: {message}")
+        else:
+            print(f"⚠️ No calibration view to update status: {message}")
+    
+    def show_calibration_results(self, results: Dict[str, Any]) -> None:
+        """Show calibration results"""
+        if self.calibration_view:
+            self.calibration_view.show_calibration_results(results)
+            print("✅ Calibration results displayed")
+        else:
+            print("⚠️ No calibration view to show results")
+    
+    def update_calibration_plugins(self, plugins: List[str]) -> None:
+        """✅ NEW: Update available calibration plugins"""
+        if self.calibration_view:
+            self.calibration_view.update_plugin_list(plugins)
+            print(f"✅ Updated calibration plugins: {plugins}")
+        else:
+            print(f"⚠️ No calibration view to update plugins: {plugins}")
+    
+    # ============================================================================
+    # OBJECT DETECTION METHODS - EXISTING
+    # ============================================================================
+    
     def show_object_detection_tab(self) -> None:
         """Switch to object detection tab"""
         if self.notebook:
-            self.notebook.select(1)  # Detection tab is index 1
+            self.notebook.select(2)  # Detection tab is index 2 (after calibration)
     
     def update_detection_plugins(self, plugins: list) -> None:
         """Update available detection plugins"""
@@ -237,7 +260,10 @@ class MainView(IMainView):
             return self.detection_view.get_detection_settings()
         return {}
     
-    # Plugin-related view methods
+    # ============================================================================
+    # PLUGIN METHODS - EXISTING
+    # ============================================================================
+    
     def update_plugin_display(self, plugins_data: Dict[str, Any]) -> None:
         """Update plugin display with new data"""
         if self.plugin_view:
@@ -246,9 +272,12 @@ class MainView(IMainView):
     def show_plugin_tab(self) -> None:
         """Switch to plugin management tab"""
         if self.notebook:
-            self.notebook.select(2)  # Plugin tab is index 2
+            self.notebook.select(3)  # Plugin tab is index 3 (after detection)
     
-    # Existing methods
+    # ============================================================================
+    # EXISTING METHODS - UNCHANGED
+    # ============================================================================
+    
     def update_status(self, message: str) -> None:
         """Update status bar message"""
         if self.status_label:
@@ -298,9 +327,69 @@ class MainView(IMainView):
     
     def _on_closing(self) -> None:
         """Handle window closing"""
+        # Cleanup calibration view
+        if self.calibration_view:
+            self.calibration_view.cleanup()
+        
         # Cleanup detection view
         if self.detection_view:
             self.detection_view.cleanup()
         
         if 'window_closing' in self.callbacks:
             self.callbacks['window_closing']()
+    
+    # ============================================================================
+    # CALLBACK REGISTRATION METHODS - ENHANCED
+    # ============================================================================
+    
+    def register_calibration_callbacks(self, callbacks: Dict[str, Callable]) -> None:
+        """✅ ENHANCED: Register calibration callbacks with the calibration view"""
+        if self.calibration_view:
+            print(f"📝 Registering {len(callbacks)} calibration callbacks...")
+            for event, callback in callbacks.items():
+                self.calibration_view.register_callback(event, callback)
+                print(f"   ✅ {event}")
+            print("✅ All calibration callbacks registered successfully")
+        else:
+            print("❌ No calibration view available for callback registration")
+    
+    def register_detection_callbacks(self, callbacks: Dict[str, Callable]) -> None:
+        """Register detection callbacks with the detection view"""
+        if self.detection_view:
+            print(f"📝 Registering {len(callbacks)} detection callbacks...")
+            for event, callback in callbacks.items():
+                # Handle special cases that need direct assignment
+                if event == 'detect_frame':
+                    self.detection_view.register_callback(event, callback)
+                elif event == 'plugin_selected':
+                    self.detection_view.register_callback(event, callback)
+                elif event == 'detection_started':
+                    self.detection_view.register_callback(event, callback)
+                elif event == 'detection_stopped':
+                    self.detection_view.register_callback(event, callback)
+                elif event == 'update_detection_settings':
+                    self.detection_view.register_callback(event, callback)
+                elif event == 'refresh_plugins':
+                    # This one uses trigger_callback wrapper
+                    self.detection_view.register_callback(event, self._trigger_callback('refresh_plugins'))
+                else:
+                    self.detection_view.register_callback(event, callback)
+                print(f"   ✅ {event}")
+            print("✅ All detection callbacks registered successfully")
+        else:
+            print("❌ No detection view available for callback registration")
+    
+    def register_plugin_callbacks(self, callbacks: Dict[str, Callable]) -> None:
+        """Register plugin callbacks with the plugin view"""
+        if self.plugin_view:
+            print(f"📝 Registering {len(callbacks)} plugin callbacks...")
+            for event, callback in callbacks.items():
+                if event in ['refresh_plugins', 'load_plugin', 'plugin_settings']:
+                    # These use trigger_callback wrapper
+                    self.plugin_view.register_callback(event, self._trigger_callback(event))
+                else:
+                    self.plugin_view.register_callback(event, callback)
+                print(f"   ✅ {event}")
+            print("✅ All plugin callbacks registered successfully")
+        else:
+            print("❌ No plugin view available for callback registration")

@@ -1,457 +1,309 @@
-# controllers/main_controller.py (updated)
 """
-Enhanced main controller with plugin management and object detection
+Simplified Main Controller - Orchestrates other controllers
 """
 import tkinter as tk
-import numpy as np
-from typing import Optional, List, Dict, Any
-from models.application_model import ApplicationModel, IApplicationModel
+from typing import Dict, Any
+from models.application_model import ApplicationModel
+from src.core.services.camera_service import CameraService
+from views.main_view import MainView
 from models.plugin_system import ModuleType
-from src.core.services.camera_service import CameraService, CameraAccessMode, CameraConfig
-from views.main_view import MainView, IMainView
+
+from .camera_controller import CameraController
+from .calibration_controller import CalibrationController
+from .object_detection_controller import ObjectDetectionController
+from .plugin_controller import PluginController
 
 class MainController:
-    """Enhanced main controller with plugin management and object detection"""
+    """Simplified main controller that orchestrates specialized controllers"""
     
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.model: IApplicationModel = ApplicationModel()
-        self.view: IMainView = MainView(root)
+        self.model = ApplicationModel()
+        self.view = MainView(root)
         
-        # NEW: Initialize Camera Service
-        self.camera_service = CameraService()
+        # Initialize specialized controllers
+        camera_service = CameraService()
+        self.camera_controller = CameraController(camera_service, self)
+        self.calibration_controller = CalibrationController(self.model, self.camera_controller, self)
+        self.detection_controller = ObjectDetectionController(self.model, self)
+        self.plugin_controller = PluginController(self.model, self)
         
+        # Current active controller
+        self.active_controller = None
+        
+        self._setup_application()
+    
+    def _setup_application(self):
+        """Setup the application"""
+        
+        # Initialize all controllers
+        self.camera_controller.initialize()
+        self.plugin_controller.initialize()
+        self.detection_controller.initialize()
+        self.calibration_controller.initialize()
+        
+        # Setup view
         self._register_view_callbacks()
         self.view.setup_ui()
+        self._register_subview_callbacks()
         
-        # Initialize application
-        self._initialize_application()
+        # Initialize content
+        self._initialize_content()
+        
+        self._update_calibration_plugins()
+        self._update_detection_plugins()
     
-    def _register_view_callbacks(self) -> None:
-        """Register callbacks for view events"""
+    def _register_view_callbacks(self):
+        """Register main view callbacks"""
         callbacks = {
-            # File operations
             'file_new': self._handle_file_new,
             'file_open': self._handle_file_open,
             'file_save': self._handle_file_save,
-            
-            'show_camera_manager': self._handle_show_camera_manager,
-            'camera_settings': self._handle_camera_settings,
-            'start_calibration': self._handle_start_calibration,
-            
-            # Object Detection operations
+            'show_calibration': self._handle_show_calibration,
             'show_object_detection': self._handle_show_object_detection,
-            'detection_settings': self._handle_detection_settings,
-            'detection_plugin_selected': self._handle_detection_plugin_selected,
-            'detection_started': self._handle_detection_started,
-            'detection_stopped': self._handle_detection_stopped,
-            'detect_frame': self._handle_detect_frame,
-            'update_detection_settings': self._handle_update_detection_settings,
-            
-            # Plugin operations
-            'refresh_plugins': self._handle_refresh_plugins,
-            'load_plugin': self._handle_load_plugin,
             'show_plugin_manager': self._handle_show_plugin_manager,
-            'plugin_settings': self._handle_plugin_settings,
-            'plugin_double_click': self._handle_plugin_double_click,
-            
-            
-            # Other operations
+            'show_camera_manager': self._handle_show_camera_manager,
+            'refresh_plugins': self._handle_refresh_plugins,
             'show_about': self._handle_show_about,
-            'show_settings': self._handle_show_settings,
-            'content_changed': self._handle_content_changed,
             'window_closing': self._handle_window_closing
         }
         
         for event, callback in callbacks.items():
             self.view.register_callback(event, callback)
     
-    def _initialize_application(self) -> None:
-        """Initialize application with welcome content and discover plugins"""
-        welcome_content = (
-            "Welcome to the Enhanced Modular Computer Vision Framework!\n\n"
-            "This application features:\n"
-            "- MVC Architecture with proper separation of concerns\n"
-            "- Plugin-based modular system\n"
-            "- Centralized Camera Service\n"
-            "- Support for Object Detection, Stereo Vision, and Calibration\n"
-            "- Hot-swappable plugin discovery\n\n"
-            "Camera Service Status:\n"
-            f"- Available cameras: {len(self.camera_service.available_cameras)}\n"
-            f"- Discovered: {self.camera_service.available_cameras}\n\n"
-            "Click 'Refresh Plugins' to discover available modules.\n"
-            "Go to the Plugin Manager tab to see all discovered plugins.\n"
-            "Use Camera Manager to manage camera access for different modules."
-        )
-        self.view.set_content(welcome_content)
-        self.model.set_document_content(welcome_content)
+    def _register_subview_callbacks(self):
+        """Register callbacks for specialized controllers"""
+        # Calibration callbacks
+        calibration_callbacks = {
+            'detect_cameras': lambda: self.camera_controller.discover_cameras(),
+            'refresh_plugins': self._handle_calibration_refresh_plugins,
+            'load_plugin': self._handle_calibration_load_plugin,
+            'start_preview': lambda l, r: self._handle_calibration_preview(l, r),
+            'stop_preview': lambda: self.calibration_controller.stop_preview(),
+            'get_camera_frames': lambda: self.calibration_controller.get_camera_frames(),
+            'capture_image_pair': lambda: self.calibration_controller.capture_image_pair(),
+            'test_pattern': lambda: self.calibration_controller.test_pattern(),
+            'start_calibration': lambda config: self.calibration_controller.start_calibration(config),
+            'reset_capture': lambda: self.calibration_controller.reset_capture(),
+            'get_capture_count': lambda: self.calibration_controller.get_capture_count(),
+        }
         
-        # Initial plugin discovery
-        self._handle_refresh_plugins()
+        # Detection callbacks
+        detection_callbacks = {
+            'refresh_plugins': lambda: self._update_detection_plugins(),
+            'plugin_selected': lambda plugin: self.detection_controller.load_plugin(plugin),
+            'detect_frame': lambda frame: self.detection_controller.detect_objects(frame),
+            'update_detection_settings': lambda settings: self.detection_controller.update_settings(settings),
+        }
         
-        camera_status = self.camera_service.get_camera_status()
-        self.view.update_status(
-            f"Ready - {camera_status['available_cameras']} cameras available, "
-            f"{camera_status['active_cameras']} active"
-        )
-    def _handle_show_camera_manager(self) -> None:
-        """Show camera manager dialog"""
-        from views.camera_manager_view import CameraManagerDialog
+        # Plugin callbacks
+        plugin_callbacks = {
+            'refresh_plugins': lambda: self.plugin_controller.discover_plugins(),
+        }
         
-        dialog = CameraManagerDialog(self.root, self.camera_service)
-        dialog.show()
+        # Register with views
+        self.view.register_calibration_callbacks(calibration_callbacks)
+        self.view.register_detection_callbacks(detection_callbacks)
+        self.view.register_plugin_callbacks(plugin_callbacks)
     
-    def _handle_camera_settings(self) -> None:
-        """Show camera service settings"""
-        camera_status = self.camera_service.get_camera_status()
+    def _handle_calibration_refresh_plugins(self):
+        """Handle calibration plugin refresh and update view"""
+        # First refresh plugins in the controller
+        plugins = self.calibration_controller.refresh_plugins()
         
-        info_text = f"Camera Service Status:\n\n"
-        info_text += f"Available cameras: {camera_status['available_cameras']}\n"
-        info_text += f"Active cameras: {camera_status['active_cameras']}\n"
-        info_text += f"Streaming active: {camera_status['streaming_active']}\n"
-        info_text += f"Exclusive owner: {camera_status['exclusive_owner'] or 'None'}\n"
-        info_text += f"Active consumers: {', '.join(camera_status['active_consumers']) or 'None'}\n\n"
+        # Then update the calibration view
+        self._update_calibration_plugins()
         
-        info_text += "Camera Details:\n"
-        for camera in camera_status['camera_details']:
-            info_text += f"  Camera {camera['id']}: {camera['resolution']} @ {camera['fps']:.1f}fps"
-            if camera['in_use']:
-                info_text += f" (in use by {camera['exclusive_owner'] or 'shared'})"
-            info_text += "\n"
+        # Update status
+        if hasattr(self.view, 'calibration_view') and self.view.calibration_view:
+            self.view.calibration_view.update_plugin_status("Plugins refreshed")
+
+    def _handle_calibration_load_plugin(self, plugin_name: str) -> bool:
+        """Handle calibration plugin loading and update view"""
+        success = self.calibration_controller.load_plugin(plugin_name)
         
-        if camera_status['frame_rates']:
-            info_text += f"\nCurrent FPS:\n"
-            for camera_id, fps in camera_status['frame_rates'].items():
-                info_text += f"  Camera {camera_id}: {fps} fps\n"
-        
-        self.view.show_info("Camera Service Status", info_text)
-    
-    def _handle_start_calibration(self) -> None:
-        """Start calibration workflow"""
-        # Check if we have enough cameras for stereo calibration
-        available_cameras = self.camera_service.get_available_cameras()
-        
-        if len(available_cameras) < 2:
-            self.view.show_error("Insufficient Cameras", 
-                                "Stereo calibration requires at least 2 cameras.\n"
-                                f"Found: {len(available_cameras)} cameras")
-            return
-        
-        # Load calibration plugin
-        calibration_plugins = self.model.get_available_plugins(ModuleType.CALIBRATION)
-        
-        if not calibration_plugins:
-            self.view.show_error("No Calibration Plugin", 
-                                "No calibration plugins found.\n"
-                                "Please install a calibration plugin first.")
-            return
-        
-        # Get first available calibration plugin
-        plugin_name = next(iter(calibration_plugins.keys()))
-        
-        try:
-            # Load calibration plugin with camera service access
-            instance_id = self.model.load_plugin(ModuleType.CALIBRATION, plugin_name, {
-                'camera_service': self.camera_service  # Pass camera service to plugin
-            })
-            
-            if instance_id:
-                self.view.show_info("Calibration Started", 
-                                   f"Calibration plugin '{plugin_name}' loaded successfully.\n"
-                                   f"Instance ID: {instance_id}\n\n"
-                                   "The calibration plugin now has access to the camera service.")
-                
-                # Update status
-                self.view.update_status(f"Calibration active - Plugin: {plugin_name}")
+        # Update view status based on result
+        if hasattr(self.view, 'calibration_view') and self.view.calibration_view:
+            if success:
+                self.view.calibration_view.update_plugin_status(f"✅ {plugin_name} loaded", "green")
             else:
-                self.view.show_error("Plugin Load Error", 
-                                   f"Failed to load calibration plugin: {plugin_name}")
-                
-        except Exception as e:
-            self.view.show_error("Calibration Error", f"Error starting calibration: {str(e)}")
+                self.view.calibration_view.update_plugin_status(f"❌ Failed to load {plugin_name}", "red")
+        
+        return success
     
-    def get_camera_service(self) -> CameraService:
-        """Get the camera service instance (for plugins)"""
-        return self.camera_service
+    # Navigation handlers - switch between controllers
+    def _handle_show_calibration(self):
+        """Switch to calibration controller"""
+        print("🎯 DEBUG: _handle_show_calibration() called")
+        
+        self._deactivate_current_controller()
+        self.active_controller = self.calibration_controller
+        self.calibration_controller.activate()
+        
+        print("🎯 DEBUG: About to show calibration tab")
+        self.view.show_calibration_tab()
+        print("🎯 DEBUG: Calibration tab shown")
+        
+        print("🎯 DEBUG: About to call _update_calibration_plugins()")
+        self._update_calibration_plugins()
+        print("🎯 DEBUG: Called _update_calibration_plugins()")
+        
+        self.view.update_status("Calibration interface opened")
+        print("🎯 DEBUG: _handle_show_calibration() complete")
     
-    # Object Detection handlers
-    def _handle_show_object_detection(self) -> None:
-        """Handle showing object detection interface"""
+    def _handle_show_object_detection(self):
+        """Switch to detection controller"""
+        self._deactivate_current_controller()
+        self.active_controller = self.detection_controller
+        self.detection_controller.activate()
+        
         self.view.show_object_detection_tab()
         self._update_detection_plugins()
         self.view.update_status("Object Detection interface opened")
     
-    def _handle_detection_settings(self) -> None:
-        """Handle detection settings"""
-        settings = self.view.get_detection_settings()
-        info_text = "Current Detection Settings:\n\n"
-        for key, value in settings.items():
-            info_text += f"{key}: {value}\n"
+    def _handle_show_plugin_manager(self):
+        """Switch to plugin controller"""
+        self._deactivate_current_controller()
+        self.active_controller = self.plugin_controller
+        self.plugin_controller.activate()
         
-        self.view.show_info("Detection Settings", info_text)
+        self.view.show_plugin_tab()
+        self._update_plugin_display()
+        self.view.update_status("Plugin Manager opened")
     
-    def _handle_detection_plugin_selected(self, plugin_name: str) -> None:
-        """Handle detection plugin selection with proper configuration"""
-        print(f"🔍 DEBUG: Controller handling plugin selection: {plugin_name}")
-        try:
-            # Load the selected plugin with bottle detection config
-            config = {
-                'confidence_threshold': 0.3,  # Lower threshold for testing
-                'target_classes': [39],       # COCO class 39 = bottle
-                'max_objects': 10,
-                'device': 'auto'
-            }
-            print(f"🔍 DEBUG: Loading plugin with config: {config}")
+    def _deactivate_current_controller(self):
+        """Deactivate current controller"""
+        if self.active_controller:
+            self.active_controller.deactivate()
+            self.active_controller = None
+    
+    # Update methods for views
+    def _update_calibration_plugins(self) -> None:
+        """Debug version to see exactly what's happening"""
+        print("=" * 50)
+        print("🔧 DEBUG: _update_calibration_plugins() called")
+        
+        # Check if view exists
+        print(f"🔧 DEBUG: hasattr(view, 'calibration_view'): {hasattr(self.view, 'calibration_view')}")
+        if hasattr(self.view, 'calibration_view'):
+            print(f"🔧 DEBUG: calibration_view is not None: {self.view.calibration_view is not None}")
             
-            plugin_instance_id = self.model.load_plugin(
-                ModuleType.OBJECT_DETECTION, 
-                plugin_name,
-                config
-            )
-            
-            if plugin_instance_id:
-                self.current_detection_plugin = plugin_name
-                self.detection_plugin_instance = self.model.plugin_system.get_loaded_plugin(plugin_instance_id)
-                
-                # Warm up the plugin
-                if hasattr(self.detection_plugin_instance, 'warmup'):
-                    print("🔍 DEBUG: Warming up plugin...")
-                    self.detection_plugin_instance.warmup(3)
-                
-                self.view.update_status(f"Detection plugin loaded: {plugin_name}")
-                print(f"✅ DEBUG: Plugin loaded successfully: {plugin_name}")
+            # Check if the combo box exists
+            if self.view.calibration_view and hasattr(self.view.calibration_view, 'plugin_combo'):
+                print("🔧 DEBUG: plugin_combo exists")
+                print(f"🔧 DEBUG: plugin_combo widget: {self.view.calibration_view.plugin_combo}")
             else:
-                self.view.show_error("Plugin Error", f"Failed to load plugin: {plugin_name}")
-                print(f"❌ DEBUG: Failed to load plugin: {plugin_name}")
+                print("❌ DEBUG: plugin_combo does NOT exist")
+        
+        try:
+            # Get plugins
+            cal_plugins = self.model.get_available_plugins(ModuleType.CALIBRATION)
+            plugin_names = list(cal_plugins.keys()) if cal_plugins else []
+            print(f"🔧 DEBUG: plugin_names from model: {plugin_names}")
+            
+            # Try to update view
+            if hasattr(self.view, 'calibration_view') and self.view.calibration_view:
+                print("🔧 DEBUG: About to call update_plugin_list()")
+                self.view.calibration_view.update_plugin_list(plugin_names)
+                print("🔧 DEBUG: Called update_plugin_list() successfully")
+            else:
+                print("❌ DEBUG: Cannot update - calibration_view not ready")
                 
         except Exception as e:
-            error_msg = f"Error loading plugin {plugin_name}: {str(e)}"
-            print(f"❌ DEBUG: {error_msg}")
+            print(f"❌ DEBUG: Exception in _update_calibration_plugins: {e}")
             import traceback
             traceback.print_exc()
-            self.view.show_error("Plugin Error", error_msg)
+        
+        print("=" * 50)
     
-    def _handle_detection_started(self, plugin_name: str, camera_id: int) -> None:
-        """Handle detection start"""
-        if self.detection_plugin_instance:
-            self.view.update_status(f"Detection started: {plugin_name} on Camera {camera_id}")
+    def _update_detection_plugins(self):
+        """Update detection plugins in view"""
+        plugins = self.detection_controller.available_plugins
+        self.view.update_detection_plugins(plugins)
+    
+    def _update_plugin_display(self):
+        """Update plugin manager display"""
+        plugins_data = self.plugin_controller.get_all_plugins()
+        self.view.update_plugin_display(plugins_data)
+    
+    # Event handlers from specialized controllers
+    def _handle_calibration_preview(self, left_id: int, right_id: int) -> bool:
+        """Handle calibration preview start"""
+        self.calibration_controller.set_cameras(left_id, right_id)
+        return self.calibration_controller.start_preview()
+    
+    def on_calibration_complete(self, results: Dict[str, Any]):
+        """Handle calibration completion"""
+        self.view.root.after(0, lambda: self.view.show_calibration_results(results))
+        self.view.root.after(0, lambda: self.view.update_status("Calibration completed successfully!"))
+    
+    def on_calibration_error(self, error_message: str):
+        """Handle calibration error"""
+        self.view.root.after(0, lambda: self.view.show_error("Calibration Failed", f"Calibration failed: {error_message}"))
+    
+    # Simple handlers
+    def _handle_refresh_plugins(self):
+        """Refresh all plugins"""
+        success = self.plugin_controller.discover_plugins()
+        if success:
+            self._update_calibration_plugins()
+            self._update_detection_plugins()
+            self._update_plugin_display()
+            self.view.update_status("Plugins refreshed successfully")
         else:
-            self.view.show_error("Detection Error", "No detection plugin loaded")
+            self.view.show_error("Plugin Error", "Failed to refresh plugins")
     
-    def _handle_detection_stopped(self) -> None:
-        """Handle detection stop"""
-        self.view.update_status("Detection stopped")
+    def _handle_show_camera_manager(self):
+        """Show camera manager"""
+        from views.camera_manager_view import CameraManagerDialog
+        dialog = CameraManagerDialog(self.root, self.camera_controller.camera_service)
+        dialog.show()
     
-    def _handle_detect_frame(self, frame: np.ndarray) -> List:
-        """Handle frame detection request with debug"""
-        if not self.detection_plugin_instance:
-            print("⚠️ DEBUG: No detection plugin instance loaded")
-            return []
-        
-        try:
-            print(f"🔍 DEBUG: Processing frame shape: {frame.shape}")
-            
-            # Convert BGR to RGB for detection
-            frame_rgb = frame[:, :, ::-1]
-            
-            # Run detection
-            print("🔍 DEBUG: Running detection...")
-            detection_set = self.detection_plugin_instance.detect_objects(frame_rgb)
-            
-            if detection_set and detection_set.detections:
-                print(f"✅ DEBUG: Detection successful - found {len(detection_set.detections)} objects")
-                for i, det in enumerate(detection_set.detections):
-                    print(f"  Detection {i}: {det.class_name} ({det.confidence:.3f})")
-                return detection_set.detections
-            else:
-                print("🔍 DEBUG: No detections found")
-                return []
-                
-        except Exception as e:
-            print(f"❌ DEBUG: Detection error: {e}")
-            import traceback
-            traceback.print_exc()
-            return []
-
-    def _handle_update_detection_settings(self, settings: Dict[str, Any]) -> None:
-        """Update detection plugin settings"""
-        if not self.detection_plugin_instance:
-            print("⚠️ DEBUG: No plugin instance to update settings")
-            return
-        
-        try:
-            print(f"🔍 DEBUG: Updating plugin settings: {settings}")
-            
-            # Update confidence threshold
-            if 'confidence_threshold' in settings:
-                self.detection_plugin_instance.set_confidence_threshold(settings['confidence_threshold'])
-            
-            # Update target classes
-            if 'target_classes' in settings:
-                self.detection_plugin_instance.set_target_classes(settings['target_classes'])
-            
-            print("✅ DEBUG: Plugin settings updated")
-            
-        except Exception as e:
-            print(f"❌ DEBUG: Error updating plugin settings: {e}")
-    
-    def _update_detection_plugins(self) -> None:
-        """Update available detection plugins in the view"""
-        try:
-            # Get object detection plugins - this returns Dict[str, PluginInfo] directly
-            od_plugins = self.model.get_available_plugins(ModuleType.OBJECT_DETECTION)
-            
-            print(f"🔍 DEBUG: od_plugins = {od_plugins}")
-            print(f"🔍 DEBUG: od_plugins type = {type(od_plugins)}")
-            print(f"🔍 DEBUG: od_plugins keys = {list(od_plugins.keys()) if od_plugins else 'None'}")
-            
-            # Fix: get_available_plugins(ModuleType.OBJECT_DETECTION) returns the plugins directly
-            plugin_names = list(od_plugins.keys()) if od_plugins else []
-            
-            print(f"🔍 DEBUG: plugin_names = {plugin_names}")
-            
-            # Update the view
-            self.view.update_detection_plugins(plugin_names)
-            print(f"✅ Updated detection plugins in dropdown: {plugin_names}")
-            
-        except Exception as e:
-            print(f"❌ Error updating detection plugins: {e}")
-            import traceback
-            traceback.print_exc()
-            self.view.update_detection_plugins([])
-    
-    # File operations (existing)
-    def _handle_file_new(self) -> None:
-        """Handle new file creation"""
+    def _handle_file_new(self):
+        """Handle new file"""
         if self.model.create_new_document():
             self.view.set_content("")
             self.view.update_status("New document created")
-        else:
-            self.view.show_error("Error", "Could not create new document")
     
-    def _handle_file_open(self) -> None:
-        """Handle file opening"""
+    def _handle_file_open(self):
+        """Handle file open"""
         filename = self.view.ask_open_filename("Open File")
-        if filename:
-            if self.model.load_document(filename):
-                content = self.model.get_document_content()
-                self.view.set_content(content)
-                self.view.update_status(f"Opened: {filename}")
-            else:
-                self.view.show_error("Error", f"Could not open file: {filename}")
+        if filename and self.model.load_document(filename):
+            self.view.set_content(self.model.get_document_content())
+            self.view.update_status(f"Opened: {filename}")
     
-    def _handle_file_save(self) -> None:
-        """Handle file saving"""
+    def _handle_file_save(self):
+        """Handle file save"""
         filename = self.view.ask_save_filename("Save File")
-        if filename:
-            content = self.view.get_content()
-            if self.model.save_document(filename, content):
-                self.view.update_status(f"Saved: {filename}")
-            else:
-                self.view.show_error("Error", f"Could not save file: {filename}")
+        if filename and self.model.save_document(filename, self.view.get_content()):
+            self.view.update_status(f"Saved: {filename}")
     
-    # Plugin operations (existing)
-    def _handle_refresh_plugins(self) -> None:
-        """Handle plugin discovery/refresh"""
-        self.view.update_status("Discovering plugins...")
-        
-        try:
-            # Discover plugins
-            discovery_result = self.model.refresh_plugins()
-            
-            # Get plugin data for display
-            plugins_data = self.model.get_available_plugins()
-            
-            # Update views
-            self.view.update_plugin_display(plugins_data)
-            self._update_detection_plugins()
-            
-            # Update status
-            stats = self.model.get_plugin_statistics()
-            status_msg = (f"Plugin discovery complete: {stats['total_available']} plugins found, "
-                         f"{stats['total_errors']} errors")
-            self.view.update_status(status_msg)
-            
-            # Show summary info
-            if discovery_result:
-                summary = f"Plugin Discovery Results:\n"
-                summary += f"Total plugins found: {discovery_result['total_plugins_found']}\n"
-                summary += f"Total errors: {discovery_result['total_errors']}\n\n"
-                summary += "Plugins by type:\n"
-                for plugin_type, plugins in discovery_result['plugins_by_type'].items():
-                    summary += f"  {plugin_type}: {len(plugins)} plugins\n"
-                
-                self.view.show_info("Plugin Discovery Complete", summary)
-                
-        except Exception as e:
-            self.view.show_error("Plugin Discovery Error", f"Error discovering plugins: {str(e)}")
-            self.view.update_status("Plugin discovery failed")
-    
-    def _handle_load_plugin(self) -> None:
-        """Handle plugin loading"""
-        self.view.show_info("Load Plugin", "Plugin loading dialog would open here.\n"
-                           "Select a plugin from the tree and configure its parameters.")
-    
-    def _handle_show_plugin_manager(self) -> None:
-        """Handle showing plugin manager"""
-        self.view.show_plugin_tab()
-        self.view.update_status("Switched to Plugin Manager")
-    
-    def _handle_plugin_settings(self) -> None:
-        """Handle plugin settings"""
-        stats = self.model.get_plugin_statistics()
-        errors = self.model.get_plugin_errors()
-        
-        info_text = f"Plugin System Statistics:\n\n"
-        info_text += f"Total Available: {stats['total_available']}\n"
-        info_text += f"Total Loaded: {stats['total_loaded']}\n"
-        info_text += f"Total Errors: {stats['total_errors']}\n"
-        info_text += f"Last Discovery: {stats['last_discovery']}\n\n"
-        
-        info_text += "Plugins by Type:\n"
-        for plugin_type, count in stats.get('module_details', {}).items():
-            if isinstance(count, dict):
-                info_text += f"  {plugin_type}: {count.get('total_plugins', 0)}\n"
-        
-        if errors['discovery_errors'] or errors['validation_errors']:
-            info_text += f"\nErrors:\n"
-            for error_file, error_msg in errors['discovery_errors'].items():
-                info_text += f"  {error_file}: {error_msg}\n"
-        
-        self.view.show_info("Plugin System Info", info_text)
-    
-    def _handle_plugin_double_click(self, item_id: str) -> None:
-        """Handle double-click on plugin"""
-        self.view.show_info("Plugin Details", f"Plugin details for {item_id} would be shown here.\n"
-                           "This would include configuration options, dependencies, etc.")
-    
-    # Other handlers (existing)
-    def _handle_show_about(self) -> None:
+    def _handle_show_about(self):
         """Show about dialog"""
-        self.view.show_info("About", 
-                           "Modular Computer Vision Framework v1.0\n"
-                           "Built with Python, Tkinter, and MVC pattern\n"
-                           "Featuring hot-swappable plugin architecture\n"
-                           "Real-time object detection with YOLOv8")
+        self.view.show_info("About", "Modular Computer Vision Framework v2.0\nRefactored Multi-Controller Architecture")
     
-    def _handle_show_settings(self) -> None:
-        """Show settings dialog"""
-        settings = self.model.settings
-        info_text = "Application Settings:\n\n"
-        for key, value in settings.items():
-            info_text += f"{key}: {value}\n"
-        
-        self.view.show_info("Settings", info_text)
+    def _initialize_content(self):
+        """Initialize welcome content"""
+        welcome_content = (
+            "Welcome to the Refactored Computer Vision Framework!\n\n"
+            "Now featuring clean Multi-Controller Architecture:\n"
+            "- MainController: Orchestrates the application\n"
+            "- CameraController: Manages camera operations\n"
+            "- CalibrationController: Handles calibration workflow\n"
+            "- ObjectDetectionController: Manages detection plugins\n"
+            "- PluginController: Handles plugin discovery\n\n"
+            "This architecture provides better separation of concerns,\n"
+            "easier testing, and cleaner code organization."
+        )
+        self.view.set_content(welcome_content)
+        self.model.set_document_content(welcome_content)
     
-    def _handle_content_changed(self) -> None:
-        """Handle content change"""
-        content = self.view.get_content()
-        self.model.set_document_content(content)
-    
-    def _handle_window_closing(self) -> None:
+    def _handle_window_closing(self):
         """Handle application closing"""
-        if self.model.is_modified:
-            # Could add save confirmation dialog here
-            pass
-        self.camera_service.cleanup()
+        # Cleanup all controllers
+        self.calibration_controller.cleanup()
+        self.detection_controller.cleanup()
+        self.camera_controller.cleanup()
+        self.plugin_controller.cleanup()
+        
         self.root.destroy()

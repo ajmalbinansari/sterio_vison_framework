@@ -1,7 +1,8 @@
-# src/core/services/camera_service.py
+# src/core/services/camera_service.py (FIXED FOR MACOS)
 """
 Centralized Camera Service for the Framework
 Manages all camera access, coordinates between plugins, prevents conflicts
+FIXED: Better macOS support with AVFoundation backend and permissions handling
 """
 
 import cv2
@@ -9,6 +10,7 @@ import numpy as np
 import threading
 import time
 import logging
+import platform
 from typing import Dict, List, Optional, Callable, Tuple, Any
 from dataclasses import dataclass
 from datetime import datetime
@@ -17,7 +19,6 @@ from pathlib import Path
 
 from src.core.data_structures.image_data import StereoImagePair
 from src.core.exceptions.base_exceptions import StereoFrameworkError
-
 
 
 class CameraAccessMode(Enum):
@@ -61,18 +62,27 @@ class CameraAccessRequest:
 class CameraService:
     """
     Centralized camera service for the framework
-    
-    Features:
-    - Discovers available cameras
-    - Manages camera access (exclusive/shared)
-    - Provides live streams to multiple consumers
-    - Handles camera configuration
-    - Coordinates between plugins
-    - Thread-safe operations
+    FIXED: Enhanced macOS support with proper backend selection
     """
     
     def __init__(self):
         self.logger = logging.getLogger(self.__class__.__name__)
+        
+        # Platform detection
+        self.is_macos = platform.system() == "Darwin"
+        self.is_windows = platform.system() == "Windows"
+        self.is_linux = platform.system() == "Linux"
+        
+        # Select appropriate backend
+        if self.is_macos:
+            self.camera_backend = cv2.CAP_AVFOUNDATION
+            self.logger.info("🍎 macOS detected - Using AVFoundation backend")
+        elif self.is_windows:
+            self.camera_backend = cv2.CAP_DSHOW
+            self.logger.info("🪟 Windows detected - Using DirectShow backend")
+        else:
+            self.camera_backend = cv2.CAP_V4L2
+            self.logger.info("🐧 Linux detected - Using V4L2 backend")
         
         # Camera state
         self.available_cameras: List[int] = []
@@ -104,39 +114,56 @@ class CameraService:
         # Auto-discover cameras on startup
         self.discover_cameras()
     
-    def discover_cameras(self, max_cameras: int = 10) -> List[int]:
+    def discover_cameras(self, max_cameras: int = 4) -> List[int]:
         """
-        Discover available cameras on the system
-        
-        Args:
-            max_cameras: Maximum number of cameras to check
-            
-        Returns:
-            List of available camera indices
+        Discover available cameras with better macOS support
+        FIXED: Reduced max_cameras and better error handling
         """
-        self.logger.info(f"🔍 Discovering cameras (checking {max_cameras} indices)...")
+        self.logger.info(f"🔍 Discovering cameras on {platform.system()} (checking {max_cameras} indices)...")
         
         discovered = []
         
         for i in range(max_cameras):
             try:
-                cap = cv2.VideoCapture(i)
+                self.logger.debug(f"Testing camera {i}...")
+                
+                # Create VideoCapture with specific backend
+                cap = cv2.VideoCapture(i, self.camera_backend)
+                
                 if cap.isOpened():
+                    self.logger.debug(f"Camera {i} opened successfully")
+                    
                     # Try to read a frame to verify the camera works
                     ret, frame = cap.read()
                     if ret and frame is not None:
+                        height, width = frame.shape[:2]
                         discovered.append(i)
-                        self.logger.debug(f"✅ Camera {i} discovered: {frame.shape}")
+                        self.logger.info(f"✅ Camera {i} discovered: {width}x{height}")
                     else:
-                        self.logger.debug(f"❌ Camera {i} opened but no frame")
+                        self.logger.debug(f"❌ Camera {i} opened but no frame (may need permissions)")
+                else:
+                    self.logger.debug(f"❌ Camera {i} failed to open")
+                
                 cap.release()
+                
             except Exception as e:
                 self.logger.debug(f"❌ Camera {i} error: {e}")
+                continue
         
         with self.lock:
             self.available_cameras = discovered
-            
-        self.logger.info(f"🎥 Camera discovery complete: {len(discovered)} cameras found: {discovered}")
+        
+        if not discovered:
+            self.logger.warning("⚠️ No cameras found! This might be due to:")
+            if self.is_macos:
+                self.logger.warning("   - Camera permissions not granted to Python/Terminal")
+                self.logger.warning("   - Go to System Preferences > Security & Privacy > Camera")
+                self.logger.warning("   - Enable camera access for Terminal or your IDE")
+            self.logger.warning("   - Cameras in use by another application")
+            self.logger.warning("   - No cameras connected to the system")
+        else:
+            self.logger.info(f"🎥 Camera discovery complete: {len(discovered)} cameras found: {discovered}")
+        
         return discovered
     
     def get_available_cameras(self) -> List[Dict[str, Any]]:
@@ -145,8 +172,8 @@ class CameraService:
         
         for camera_id in self.available_cameras:
             try:
-                # Get camera properties temporarily
-                cap = cv2.VideoCapture(camera_id)
+                # Get camera properties temporarily with proper backend
+                cap = cv2.VideoCapture(camera_id, self.camera_backend)
                 if cap.isOpened():
                     info = {
                         'id': camera_id,
@@ -173,27 +200,14 @@ class CameraService:
                             config: Optional[CameraConfig] = None,
                             callback: Optional[Callable] = None,
                             priority: int = 0) -> bool:
-        """
-        Request access to cameras
-        
-        Args:
-            consumer_id: Unique identifier for the consumer (plugin name, etc.)
-            cameras_needed: List of camera IDs needed
-            access_mode: Type of access requested
-            config: Camera configuration (optional)
-            callback: Callback for receiving frames (for shared mode)
-            priority: Request priority (higher = more important)
-            
-        Returns:
-            bool: True if access granted, False if denied
-        """
+        """Request access to cameras with better error handling"""
         self.logger.info(f"📝 Camera access request from {consumer_id}: {cameras_needed} ({access_mode.value})")
         
         with self.lock:
             # Validate cameras exist
             for camera_id in cameras_needed:
                 if camera_id not in self.available_cameras:
-                    self.logger.error(f"❌ Camera {camera_id} not available")
+                    self.logger.error(f"❌ Camera {camera_id} not available. Available: {self.available_cameras}")
                     return False
             
             # Check for conflicts
@@ -233,15 +247,7 @@ class CameraService:
             return True
     
     def release_camera_access(self, consumer_id: str) -> bool:
-        """
-        Release camera access for a consumer
-        
-        Args:
-            consumer_id: Consumer to release access for
-            
-        Returns:
-            bool: True if successfully released
-        """
+        """Release camera access for a consumer"""
         self.logger.info(f"🔓 Releasing camera access for {consumer_id}")
         
         with self.lock:
@@ -317,7 +323,7 @@ class CameraService:
             return self.latest_stereo_pair
     
     def capture_frame(self, camera_id: int) -> Optional[np.ndarray]:
-        """Capture a single frame from a camera"""
+        """Capture a single frame from a camera with better error handling"""
         with self.lock:
             if camera_id not in self.active_cameras:
                 self.logger.error(f"Camera {camera_id} not active")
@@ -328,7 +334,7 @@ class CameraService:
                 ret, frame = cap.read()
                 
                 if ret and frame is not None:
-                    # Convert BGR to RGB
+                    # Convert BGR to RGB for consistency
                     frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                     return frame_rgb
                 else:
@@ -381,11 +387,22 @@ class CameraService:
             try:
                 cap = self.active_cameras[camera_id]
                 
-                # Apply configuration
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.width)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.height)
-                cap.set(cv2.CAP_PROP_FPS, config.fps)
+                # Apply configuration with better error handling
+                success = True
                 
+                if not cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.width):
+                    self.logger.warning(f"Failed to set width {config.width} for camera {camera_id}")
+                    success = False
+                    
+                if not cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.height):
+                    self.logger.warning(f"Failed to set height {config.height} for camera {camera_id}")
+                    success = False
+                    
+                if not cap.set(cv2.CAP_PROP_FPS, config.fps):
+                    self.logger.warning(f"Failed to set FPS {config.fps} for camera {camera_id}")
+                    success = False
+                
+                # Optional parameters
                 if config.exposure is not None:
                     cap.set(cv2.CAP_PROP_EXPOSURE, config.exposure)
                 if config.gain is not None:
@@ -400,8 +417,13 @@ class CameraService:
                 # Store configuration
                 self.camera_configs[camera_id] = config
                 
-                self.logger.info(f"✅ Camera {camera_id} configured: {config.width}x{config.height}@{config.fps}fps")
-                return True
+                # Verify actual settings
+                actual_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+                actual_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                actual_fps = cap.get(cv2.CAP_PROP_FPS)
+                
+                self.logger.info(f"✅ Camera {camera_id} configured: {actual_width}x{actual_height}@{actual_fps:.1f}fps")
+                return success
                 
             except Exception as e:
                 self.logger.error(f"Error configuring camera {camera_id}: {e}")
@@ -417,10 +439,12 @@ class CameraService:
                 'exclusive_owner': self.exclusive_owner,
                 'active_consumers': list(self.active_consumers.keys()),
                 'camera_details': self.get_available_cameras(),
-                'frame_rates': self._calculate_frame_rates()
+                'frame_rates': self._calculate_frame_rates(),
+                'platform': platform.system(),
+                'backend': self.camera_backend
             }
     
-    # Private methods
+    # Private methods (keeping most of the original implementation)
     
     def _grant_exclusive_access(self, consumer_id: str, cameras_needed: List[int], config: Optional[CameraConfig]):
         """Grant exclusive access to cameras"""
@@ -462,7 +486,6 @@ class CameraService:
         for other_consumer in list(self.active_consumers.keys()):
             if other_consumer != consumer_id:
                 self.logger.info(f"⏸️ Suspending {other_consumer} for calibration")
-                # Could add callback to notify them
         
         # Grant exclusive access for calibration
         self._grant_exclusive_access(consumer_id, cameras_needed, config)
@@ -483,11 +506,13 @@ class CameraService:
                                         request.config, request.callback)
     
     def _open_camera(self, camera_id: int, config: Optional[CameraConfig] = None):
-        """Open a specific camera"""
+        """Open a specific camera with proper backend"""
         try:
-            cap = cv2.VideoCapture(camera_id)
+            # Use the platform-specific backend
+            cap = cv2.VideoCapture(camera_id, self.camera_backend)
+            
             if not cap.isOpened():
-                raise CameraServiceError(f"Failed to open camera {camera_id}")
+                raise CameraServiceError(f"Failed to open camera {camera_id} with backend {self.camera_backend}")
             
             # Configure camera if config provided
             if config:
@@ -496,7 +521,7 @@ class CameraService:
             self.active_cameras[camera_id] = cap
             self.frame_counts[camera_id] = 0
             
-            self.logger.debug(f"📹 Camera {camera_id} opened")
+            self.logger.info(f"📹 Camera {camera_id} opened with backend {self.camera_backend}")
             
         except Exception as e:
             self.logger.error(f"Failed to open camera {camera_id}: {e}")
