@@ -202,7 +202,7 @@ class CameraService:
                             priority: int = 0) -> bool:
         """Request access to cameras with better error handling"""
         self.logger.info(f"📝 Camera access request from {consumer_id}: {cameras_needed} ({access_mode.value})")
-        
+        print(f"🔧 CAMERA SERVICE CALL: consumer_id={repr(consumer_id)}, cameras_needed={repr(cameras_needed)}")
         with self.lock:
             # Validate cameras exist
             for camera_id in cameras_needed:

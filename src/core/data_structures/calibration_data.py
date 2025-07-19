@@ -97,60 +97,74 @@ class CalibrationResults:
             self.rectification_quality = {}
     
     def save(self, filepath: Path) -> bool:
-        """Save calibration results to file"""
+        """Save calibration results to clean, readable file"""
         try:
             data = {
+                # Camera matrices (convert numpy to lists)
                 'camera_matrix_left': self.camera_matrix_left.tolist(),
                 'camera_matrix_right': self.camera_matrix_right.tolist(),
                 'distortion_left': self.distortion_left.tolist(),
                 'distortion_right': self.distortion_right.tolist(),
+                
+                # Stereo parameters
                 'rotation_matrix': self.rotation_matrix.tolist(),
                 'translation_vector': self.translation_vector.tolist(),
                 'essential_matrix': self.essential_matrix.tolist(),
                 'fundamental_matrix': self.fundamental_matrix.tolist(),
+                
+                # Simple scalars
                 'reprojection_error': float(self.reprojection_error),
                 'baseline_distance': float(self.baseline_distance),
-                'calibration_timestamp': self.calibration_timestamp.isoformat(),
-                'image_size': self.image_size,
-                'num_images_used': self.num_images_used,
+                'image_size': list(self.image_size),
+                'num_images_used': int(self.num_images_used),
                 'calibration_method': self.calibration_method,
+                
+                # Pattern info
                 'pattern_used': {
                     'pattern_type': self.pattern_used.pattern_type,
-                    'pattern_size': self.pattern_used.pattern_size,
-                    'square_size': self.pattern_used.square_size
+                    'pattern_size': list(self.pattern_used.pattern_size),
+                    'square_size': float(self.pattern_used.square_size)
                 },
-                # Enhanced parameters
-                'disparity_offset': self.disparity_offset,
-                'num_disparities': self.num_disparities,
-                'disparity_min': self.disparity_min,
-                'disparity_max': self.disparity_max,
-                'depth_range_min': self.depth_range_min,
-                'depth_range_max': self.depth_range_max,
-                'depth_resolution': self.depth_resolution,
-                'depth_accuracy': self.depth_accuracy,
-                'focal_length_x': self.focal_length_x,
-                'focal_length_y': self.focal_length_y,
-                'principal_point_x': self.principal_point_x,
-                'principal_point_y': self.principal_point_y,
-                'rectification_quality': self.rectification_quality,
-                'epipolar_error': self.epipolar_error
+                
+                # Timestamp as string
+                'calibration_timestamp': self.calibration_timestamp.isoformat(),
             }
             
-            # Add rectification data if available
+            # Add rectification data if available (convert to lists)
             if self.R1 is not None:
-                data['R1'] = self.R1.tolist()
-                data['R2'] = self.R2.tolist()
-                data['P1'] = self.P1.tolist()
-                data['P2'] = self.P2.tolist()
-                data['Q'] = self.Q.tolist()
+                data.update({
+                    'R1': self.R1.tolist(),
+                    'R2': self.R2.tolist(),
+                    'P1': self.P1.tolist(),
+                    'P2': self.P2.tolist(),
+                    'Q': self.Q.tolist()
+                })
             
+            # Add enhanced parameters as simple values
+            data.update({
+                'disparity_offset': int(self.disparity_offset),
+                'num_disparities': int(self.num_disparities),
+                'disparity_min': int(self.disparity_min),
+                'disparity_max': int(self.disparity_max),
+                'depth_range_min': float(self.depth_range_min),
+                'depth_range_max': float(self.depth_range_max),
+                'depth_resolution': float(self.depth_resolution),
+                'focal_length_x': float(self.focal_length_x),
+                'focal_length_y': float(self.focal_length_y),
+                'principal_point_x': float(self.principal_point_x),
+                'principal_point_y': float(self.principal_point_y),
+                'epipolar_error': float(self.epipolar_error)
+            })
+            
+            # Save clean YAML
             with open(filepath, 'w') as f:
-                yaml.dump(data, f, default_flow_style=False)
+                yaml.dump(data, f, default_flow_style=False, sort_keys=False)
             
+            print(f"✅ Saved clean calibration to {filepath}")
             return True
             
         except Exception as e:
-            print(f"Error saving calibration: {e}")
+            print(f"❌ Error saving calibration: {e}")
             return False
     
     @classmethod

@@ -134,6 +134,63 @@ class CalibrationController(BaseController):
             return (left_frame, right_frame)
         
         return None
+
+    def save_calibration_results(self, filepath: str) -> bool:
+        """Save calibration results to file"""
+        if not self.plugin_instance or not hasattr(self.plugin_instance, 'calibration_results'):
+            return False
+        
+        try:
+            results = self.plugin_instance.calibration_results
+            if results:
+                from pathlib import Path
+                success = results.save(Path(filepath))
+                if success:
+                    # Also store in shared location for stereo vision access
+                    self._store_shared_calibration(results)
+                return success
+            return False
+        except Exception as e:
+            print(f"❌ Error saving calibration: {e}")
+            return False
+
+    def get_calibration_summary(self) -> Optional[Dict[str, Any]]:
+        """Get calibration summary for display/export"""
+        if not self.plugin_instance or not hasattr(self.plugin_instance, 'calibration_results'):
+            return None
+        
+        results = self.plugin_instance.calibration_results
+        if results:
+            summary = results.get_summary()
+            summary['middlebury_format'] = results.get_middlebury_format()
+            return summary
+        return None
+
+    def export_complete_calibration(self, filepath: str) -> bool:
+        """Export complete calibration with all metadata"""
+        if not self.plugin_instance or not hasattr(self.plugin_instance, 'calibration_results'):
+            return False
+        
+        try:
+            results = self.plugin_instance.calibration_results
+            if results:
+                return results.save(Path(filepath))
+            return False
+        except Exception as e:
+            print(f"❌ Error exporting calibration: {e}")
+            return False
+
+    def _store_shared_calibration(self, results):
+        """Store calibration in shared location for other modules"""
+        # Store in main controller for access by stereo vision
+        if self.main_controller:
+            self.main_controller.shared_calibration_data = results
+
+    def get_current_calibration_results(self):
+        """Get current calibration results for sharing with other modules"""
+        if self.plugin_instance and hasattr(self.plugin_instance, 'calibration_results'):
+            return self.plugin_instance.calibration_results
+        return None
     
 
     def capture_image_pair(self) -> bool:

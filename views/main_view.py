@@ -6,9 +6,12 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from typing import Callable, Optional, Dict, Any, List
 from abc import ABC, abstractmethod
+
+from views.stereo_vision_view import StereoVisionView
 from .plugin_view import PluginView
 from .object_detection_view import ObjectDetectionView
 from .calibration_view import CalibrationView
+from .combined_detection_stereo_view import CombinedDetectionStereoView
 
 class IMainView(ABC):
     """Interface for main view"""
@@ -36,6 +39,8 @@ class MainView(IMainView):
         self.plugin_view: Optional[PluginView] = None
         self.detection_view: Optional[ObjectDetectionView] = None
         self.calibration_view: Optional[CalibrationView] = None
+        self.stereo_vision_view: Optional[StereoVisionView] = None
+        self.combined_view: Optional[CombinedDetectionStereoView] = None
     
     def register_callback(self, event: str, callback: Callable) -> None:
         """Register callback for UI events"""
@@ -94,6 +99,18 @@ class MainView(IMainView):
         detection_menu.add_separator()
         detection_menu.add_command(label="Detection Settings", command=self._trigger_callback('detection_settings'))
         
+        stereo_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="Stereo Vision", menu=stereo_menu)
+        stereo_menu.add_command(label="Disparity Mapping", command=self._trigger_callback('show_stereo_vision'))
+        stereo_menu.add_separator()
+        stereo_menu.add_command(label="Stereo Settings", command=self._trigger_callback('stereo_settings'))
+        
+        combined_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="Combined Detection+Stereo", menu=combined_menu)
+        combined_menu.add_command(label="Regional Depth Analysis", command=self._trigger_callback('show_combined_detection_stereo'))
+        combined_menu.add_separator()
+        combined_menu.add_command(label="Combined Settings", command=self._trigger_callback('combined_settings'))
+        
         # Plugins menu
         plugins_menu = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="Plugins", menu=plugins_menu)
@@ -141,6 +158,15 @@ class MainView(IMainView):
         self.detection_view = ObjectDetectionView(detection_frame)
         print("✅ ObjectDetectionView created in main_view")
         
+        stereo_frame = ttk.Frame(self.notebook)
+        self.notebook.add(stereo_frame, text="Stereo Vision")
+        self.stereo_vision_view = StereoVisionView(stereo_frame)
+        
+        combined_frame = ttk.Frame(self.notebook)
+        self.notebook.add(combined_frame, text="Detection + Stereo")
+        self.combined_view = CombinedDetectionStereoView(combined_frame)
+        print("✅ CombinedDetectionStereoView created in main_view")
+        
         # Plugin management tab
         plugin_frame = ttk.Frame(self.notebook)
         self.notebook.add(plugin_frame, text="Plugin Manager")
@@ -163,6 +189,7 @@ class MainView(IMainView):
         
         ttk.Button(toolbar_frame, text="Calibration", command=self._trigger_callback('show_calibration')).pack(side=tk.LEFT, padx=(0, 5))
         ttk.Button(toolbar_frame, text="Object Detection", command=self._trigger_callback('show_object_detection')).pack(side=tk.LEFT, padx=(0, 5))
+        ttk.Button(toolbar_frame, text="Stereo Vision", command=self._trigger_callback('show_stereo_vision')).pack(side=tk.LEFT, padx=(0, 5))
         ttk.Button(toolbar_frame, text="Refresh Plugins", command=self._trigger_callback('refresh_plugins')).pack(side=tk.LEFT, padx=(0, 5))
         ttk.Button(toolbar_frame, text="Settings", command=self._trigger_callback('show_settings')).pack(side=tk.LEFT)
     
@@ -181,6 +208,40 @@ class MainView(IMainView):
         
         # Bind content change events
         self.text_area.bind('<KeyRelease>', self._on_content_changed)
+        
+    def show_stereo_vision_tab(self) -> None:
+        """Switch to stereo vision tab"""
+        if self.notebook:
+            self.notebook.select(2)  # Stereo vision tab is index 2 (after calibration)
+    
+    def show_combined_tab(self) -> None:
+        """Show the combined detection + stereo tab"""
+        if self.notebook and self.combined_view:
+            # Find the combined tab and select it
+            for i in range(self.notebook.index("end")):
+                if self.notebook.tab(i, "text") == "Detection + Stereo":
+                    self.notebook.select(i)
+                    break
+            print("✅ Combined detection + stereo tab activated")
+        else:
+            print("❌ Combined view not available")
+    
+    def register_combined_callbacks(self, callbacks: Dict[str, Callable]) -> None:
+        """Register combined detection + stereo callbacks"""
+        if self.combined_view:
+            print(f"📝 Registering {len(callbacks)} combined callbacks...")
+            for event, callback in callbacks.items():
+                self.combined_view.register_callback(event, callback)
+                print(f"   ✅ {event}")
+            print("✅ All combined callbacks registered successfully")
+        else:
+            print("❌ No combined view available for callback registration")
+
+    def register_stereo_callbacks(self, callbacks: Dict[str, Callable]) -> None:
+        """Register stereo vision callbacks with the stereo vision view"""
+        if self.stereo_vision_view:
+            for event, callback in callbacks.items():
+                self.stereo_vision_view.register_callback(event, callback)
     
     def _create_status_bar(self) -> None:
         """Create status bar"""
@@ -330,6 +391,9 @@ class MainView(IMainView):
         # Cleanup calibration view
         if self.calibration_view:
             self.calibration_view.cleanup()
+            
+        if self.stereo_vision_view:
+            self.stereo_vision_view.cleanup()
         
         # Cleanup detection view
         if self.detection_view:

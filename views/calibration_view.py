@@ -4,6 +4,7 @@ Enhanced Calibration View with Plugin Selection and Fixed Capture
 """
 import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
+from tkinter import filedialog
 import cv2
 import numpy as np
 from PIL import Image, ImageTk
@@ -416,6 +417,45 @@ class CalibrationView:
         if plugin_name:
             self.update_plugin_status("Plugin selected - click Load Plugin")
     
+    def _save_calibration(self):
+        """Save calibration results to file"""
+        if 'save_calibration' in self.callbacks:
+            filename = filedialog.asksaveasfilename(
+                title="Save Calibration Results",
+                defaultextension=".yaml",
+                filetypes=[("YAML files", "*.yaml"), ("JSON files", "*.json")]
+            )
+            if filename:
+                success = self.callbacks['save_calibration'](filename)  # Pass filename here
+                if success:
+                    messagebox.showinfo("Success", f"Calibration saved to {filename}")
+                else:
+                    messagebox.showerror("Error", "Failed to save calibration")
+
+    def _copy_parameters(self):
+        """Copy parameters to clipboard"""
+        if 'get_calibration_summary' in self.callbacks:
+            summary = self.callbacks['get_calibration_summary']()
+            if summary:
+                # Copy calibration parameters in Middlebury format
+                middlebury_params = summary.get('middlebury_format', 'No calibration data')
+                self.parent_frame.clipboard_clear()
+                self.parent_frame.clipboard_append(middlebury_params)
+                messagebox.showinfo("Copied", "Calibration parameters copied to clipboard")
+
+    def _export_complete(self):
+        """Export complete calibration data"""
+        if 'export_complete_calibration' in self.callbacks:
+            filename = filedialog.asksaveasfilename(
+                title="Export Complete Calibration",
+                defaultextension=".yaml", 
+                filetypes=[("YAML files", "*.yaml")]
+            )
+            if filename:
+                success = self.callbacks['export_complete_calibration'](filename)  # Pass filename here
+                if success:
+                    messagebox.showinfo("Success", f"Complete calibration exported to {filename}")
+    
     def _load_selected_plugin(self):
         """Load the selected plugin"""
         plugin_name = self.plugin_var.get()
@@ -673,20 +713,7 @@ class CalibrationView:
             self.update_status("Capture reset - ready to start over")
             print("🔄 DEBUG: Capture reset")
     
-    def _save_calibration(self):
-        """Save calibration results"""
-        if 'save_calibration' in self.callbacks:
-            self.callbacks['save_calibration']()
-    
-    def _copy_parameters(self):
-        """Copy parameters to clipboard"""
-        if 'copy_parameters' in self.callbacks:
-            self.callbacks['copy_parameters']()
-    
-    def _export_complete(self):
-        """Export complete results"""
-        if 'export_complete' in self.callbacks:
-            self.callbacks['export_complete']()
+
     
     # Helper methods (existing ones remain the same, plus new ones)
     def _start_preview_thread(self):
