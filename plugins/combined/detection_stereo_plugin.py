@@ -228,6 +228,32 @@ class CombinedDetectionStereoPlugin:
             'mean_disparity': float(np.mean(valid_disparities)),
             'valid_pixel_percentage': (len(valid_disparities) / disparity_patch.size) * 100
         }
+        
+    def get_3d_coordinates(self, detection_result):
+        """Convert detection + disparity to real-world XYZ coordinates"""
+        bbox = detection_result.detection.bounding_box
+        disparity_patch = detection_result.disparity_patch
+        
+        # Get center point of object
+        center_x = bbox.x + bbox.width / 2
+        center_y = bbox.y + bbox.height / 2
+        
+        # Get average disparity (depth)
+        valid_disparities = disparity_patch[disparity_patch > 0]
+        if len(valid_disparities) == 0:
+            return None
+        
+        avg_disparity = np.mean(valid_disparities)
+        
+        # Convert to real-world coordinates (simplified)
+        focal_length = 500  # From calibration
+        baseline = 60       # Distance between cameras in mm
+        
+        Z = (focal_length * baseline) / avg_disparity  # Depth in mm
+        X = (center_x - 320) * Z / focal_length        # X offset from center
+        Y = (240 - center_y) * Z / focal_length        # Y offset from center
+        
+        return {"x": X, "y": Y, "z": Z, "label": detection_result.detection.class_name}
     
     def create_combined_disparity_map(self, regional_results: List[RegionalDisparityResult], 
                                     original_image_shape: Tuple[int, int]) -> np.ndarray:

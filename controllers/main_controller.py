@@ -160,6 +160,8 @@ class MainController:
             'get_combined_disparity': lambda: self.combined_controller.get_combined_disparity_visualization(),
             'update_config': lambda config: self.combined_controller.update_config(config),
             'load_calibration': lambda filepath: self.combined_controller.load_calibration(filepath),
+            'get_3d_coordinates': lambda result: self.combined_controller.get_3d_coordinates(result),
+            'get_cropped_images': lambda: self.combined_controller.get_cropped_detection_images(),
         }
         
         

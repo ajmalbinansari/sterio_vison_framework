@@ -399,7 +399,37 @@ class CombinedDetectionStereoController(BaseController):
         except Exception as e:
             print(f"❌ Error processing single pair: {e}")
             return []
+    
+    def get_cropped_detection_images(self):
+        """Get the current stereo images and detected regions"""
+        if not self.last_regional_results:
+            return []
         
+        # Get current stereo frames
+        stereo_frames = self._capture_stereo_frames()
+        if not stereo_frames:
+            return []
+        
+        left_frame, right_frame = stereo_frames
+        cropped_objects = []
+        
+        for result in self.last_regional_results:
+            bbox = result.global_bbox
+            x1, y1 = int(bbox.x), int(bbox.y)
+            x2, y2 = x1 + int(bbox.width), y1 + int(bbox.height)
+            
+            # Crop the detected region from left image
+            cropped = left_frame[y1:y2, x1:x2]
+            
+            cropped_objects.append({
+                'image': cropped,
+                'detection': result.detection,
+                'depth_stats': result.depth_stats,
+                'bbox': bbox
+            })
+        
+        return cropped_objects
+    
     def load_calibration(self, filepath: str) -> bool:
         """Load calibration into the stereo plugin"""
         try:

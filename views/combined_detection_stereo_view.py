@@ -233,12 +233,95 @@ class CombinedDetectionStereoView:
         section_frame = ttk.LabelFrame(self.scrollable_frame, text="Detection Results with Depth", padding="10")
         section_frame.pack(fill="both", expand=True, padx=10, pady=5)
         
+        viewer_frame = ttk.Frame(section_frame)
+        viewer_frame.pack(side="right", fill="both", expand=True, padx=(10, 0))
+        
+        ttk.Label(viewer_frame, text="3D Object Tracker").pack()
+        
+        self.canvas_3d = tk.Canvas(viewer_frame, width=400, height=300, bg='black')
+        self.canvas_3d.pack(fill="both", expand=True)
+        self.canvas_3d.create_text(20, 20, text="3D Object Space", fill="white", anchor="nw")
+        self.canvas_3d.create_text(20, 280, text="Depth →", fill="white", anchor="sw")
+
         # Results will be populated dynamically
         self.results_frame = ttk.Frame(section_frame)
         self.results_frame.pack(fill="both", expand=True)
         
         # Initial message
         ttk.Label(self.results_frame, text="No results yet - start processing to see detected objects with depth info").pack(pady=20)
+    
+    
+    def _draw_object_image(self, image, x_pos, y_pos, scale, object_name, depth):
+        """Draw detected object image on canvas"""
+        try:
+            import cv2
+            from PIL import Image, ImageTk
+            
+            # Resize image based on scale
+            height, width = image.shape[:2]
+            new_width = int(width * scale)
+            new_height = int(height * scale)
+            
+            if new_width > 0 and new_height > 0:
+                # Resize image
+                resized = cv2.resize(image, (new_width, new_height))
+                
+                # Convert BGR to RGB
+                rgb_image = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+                
+                # Convert to PIL and then to PhotoImage
+                pil_image = Image.fromarray(rgb_image)
+                photo = ImageTk.PhotoImage(pil_image)
+                
+                # Draw image on canvas
+                self.canvas_3d.create_image(x_pos, y_pos, image=photo, anchor="nw")
+                
+                # Keep reference to prevent garbage collection
+                if not hasattr(self, '_photo_refs'):
+                    self._photo_refs = []
+                self._photo_refs.append(photo)
+                
+                # Add label
+                self.canvas_3d.create_text(x_pos, y_pos - 15, text=f"{object_name} (d:{depth:.1f})", 
+                                        fill="yellow", anchor="nw", font=('Arial', 8))
+                
+        except Exception as e:
+            print(f"Error drawing object image: {e}")
+            # Fallback - just draw a rectangle
+            self.canvas_3d.create_rectangle(x_pos, y_pos, x_pos + 50, y_pos + 50, 
+                                        fill="red", outline="white")
+            self.canvas_3d.create_text(x_pos + 25, y_pos + 25, text=object_name, 
+                                    fill="white", anchor="center")
+        
+        
+    def _update_3d_scene(self, results):
+        """Show detected object images in 3D space"""
+        if not hasattr(self, 'canvas_3d'):
+            return
+            
+        # Clear canvas
+        self.canvas_3d.delete("all")
+        self._photo_refs = []  # Clear photo references
+        
+        # Redraw axis labels
+        self.canvas_3d.create_text(20, 20, text="3D Object Space", fill="white", anchor="nw")
+        self.canvas_3d.create_text(20, 280, text="Depth →", fill="white", anchor="sw")
+        
+        # Get cropped images
+        if 'get_cropped_images' in self.callbacks:
+            cropped_objects = self.callbacks['get_cropped_images']()
+            
+            for i, obj in enumerate(cropped_objects):
+                # Calculate position based on depth
+                depth = obj['depth_stats']['mean_disparity']
+                x_pos = 50 + (depth * 2)  # Deeper objects move right
+                y_pos = 50 + (i * 60)     # Stack objects vertically
+                
+                # Scale image based on depth (closer = larger)
+                scale = max(0.3, 1.0 - (depth / 100))
+                
+                # Convert image for tkinter and draw
+                self._draw_object_image(obj['image'], x_pos, y_pos, scale, obj['detection'].class_name, depth)
     
     # Callback methods
     def _refresh_detection_plugins(self):
@@ -417,6 +500,7 @@ class CombinedDetectionStereoView:
                 if results != self.current_results:
                     self.current_results = results
                     self._display_results(results)
+                    self._update_3d_scene(results)
             
             if 'get_processing_stats' in self.callbacks:
                 stats = self.callbacks['get_processing_stats']()
