@@ -160,11 +160,11 @@ class CalibrationResults:
             with open(filepath, 'w') as f:
                 yaml.dump(data, f, default_flow_style=False, sort_keys=False)
             
-            print(f"✅ Saved clean calibration to {filepath}")
+            print(f"Saved clean calibration to {filepath}")
             return True
             
         except Exception as e:
-            print(f"❌ Error saving calibration: {e}")
+            print(f"Error saving calibration: {e}")
             return False
     
     @classmethod

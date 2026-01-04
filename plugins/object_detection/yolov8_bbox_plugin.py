@@ -151,19 +151,19 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
             if torch.backends.mps.is_available():
                 self.device_name = "mps"
                 self.actual_device = torch.device("mps")
-                self.logger.info("✅ Using Apple Silicon MPS acceleration")
+                self.logger.info("Using Apple Silicon MPS acceleration")
             elif torch.cuda.is_available():
                 self.device_name = "cuda"
                 self.actual_device = torch.device("cuda")
-                self.logger.info("✅ Using CUDA acceleration")
+                self.logger.info("Using CUDA acceleration")
             else:
                 self.device_name = "cpu"
                 self.actual_device = torch.device("cpu")
-                self.logger.info("📱 Using CPU (consider enabling MPS for M-series chips)")
+                self.logger.info("Using CPU (consider enabling MPS for M-series chips)")
         else:
             self.device_name = device_config
             self.actual_device = torch.device(device_config)
-            self.logger.info(f"🔧 Using configured device: {device_config}")
+            self.logger.info(f"Using configured device: {device_config}")
     
     def load_model(self, model_path: str) -> bool:
         """Load YOLOv8 model from file or model zoo"""
@@ -199,7 +199,7 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
             
             # Get model info
             model_info = self._get_model_info()
-            self.logger.info(f"✅ Model loaded successfully:")
+            self.logger.info(f"Model loaded successfully:")
             self.logger.info(f"   Model: {model_info['model_name']}")
             self.logger.info(f"   Classes: {model_info['num_classes']}")
             self.logger.info(f"   Input size: {model_info['input_size']}")
@@ -213,8 +213,8 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
     
     def detect_objects(self, image: np.ndarray) -> DetectionSet:
         """Detect objects using YOLOv8 bounding box detection"""
-        print("🔥🔥🔥 FIXED VERSION DETECT_OBJECTS CALLED 🔥🔥🔥")
-        self.logger.info("🔥🔥🔥 FIXED VERSION DETECT_OBJECTS CALLED 🔥🔥🔥")
+        print("FIXED VERSION DETECT_OBJECTS CALLED")
+        self.logger.info("FIXED VERSION DETECT_OBJECTS CALLED")
         
         if not self.model_loaded:
             raise DetectionError("Model not loaded. Call load_model() first.")
@@ -232,7 +232,7 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
             # Generate unique image ID
             image_id = f"bbox_{int(time.time() * 1000)}"
             
-            # ✅ CRITICAL FIX: Use model the same way as debug script
+            # CRITICAL FIX: Use model the same way as debug script
             # Remove any custom parameters that might interfere with coordinate scaling
             results = self.model(
                 image,  # Pass image directly, no preprocessing
@@ -240,7 +240,7 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
                 iou=self.nms_threshold,
                 classes=self.target_classes,
                 verbose=False,
-                save=False  # ✅ Important: ensure no coordinate transformation
+                save=False  # Important: ensure no coordinate transformation
             )
             
             # Process results exactly like debug script
@@ -252,12 +252,12 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
                     boxes = result.boxes
                     
                     for i in range(len(boxes)):
-                        # ✅ Extract coordinates exactly like debug script
+                        # Extract coordinates exactly like debug script
                         xyxy = boxes.xyxy[i].cpu().numpy()  # These should now be correct
                         confidence = float(boxes.conf[i].cpu().numpy())
                         class_id = int(boxes.cls[i].cpu().numpy())
                         
-                        # ✅ NO coordinate transformation - use coordinates as-is
+                        # NO coordinate transformation - use coordinates as-is
                         # (YOLOv8 returns them in original image space when used correctly)
                         
                         # Validate coordinates are within image bounds
@@ -454,10 +454,10 @@ class YOLOv8BoundingBoxPlugin(IBoundingBoxDetector):
         
         if warmup_times:
             avg_warmup_time = np.mean(warmup_times)
-            self.logger.info(f"✅ Warmup completed: {avg_warmup_time:.2f}ms average")
+            self.logger.info(f"Warmup completed: {avg_warmup_time:.2f}ms average")
             self.warmup_completed = True
         else:
-            self.logger.error("❌ Warmup failed")
+            self.logger.error("Warmup failed")
         
         # Force garbage collection
         if self.device_name == "mps":

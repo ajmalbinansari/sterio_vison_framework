@@ -116,7 +116,7 @@ class SGBMStereoPlugin(IStereoVisionProcessor):
         self._map2_right = None
         self._image_size = None
             
-        self.logger.info("🎯 SGBM Stereo Plugin initialized")
+        self.logger.info("SGBM Stereo Plugin initialized")
     
     @property
     def metadata(self) -> PluginMetadata:
@@ -148,12 +148,12 @@ class SGBMStereoPlugin(IStereoVisionProcessor):
         """Initialize the plugin"""
         if config:
             self.config.update(config)
-        self.logger.info("✅ SGBM Stereo Plugin initialized")
+        self.logger.info("SGBM Stereo Plugin initialized")
         return True
     
     def cleanup(self) -> None:
         """Cleanup plugin resources"""
-        self.logger.info("🧹 SGBM Stereo Plugin cleaned up")
+        self.logger.info("SGBM Stereo Plugin cleaned up")
     
     # Required interface methods
     def calibrate_cameras(self, 
@@ -204,11 +204,11 @@ class SGBMStereoPlugin(IStereoVisionProcessor):
             )
             
             self._is_calibrated = True
-            self.logger.info(f"✅ Loaded calibration - baseline: {self._baseline_distance:.1f}mm")
+            self.logger.info(f"Loaded calibration - baseline: {self._baseline_distance:.1f}mm")
             return True
             
         except Exception as e:
-            self.logger.error(f"❌ Error loading calibration: {e}")
+            self.logger.error(f"Error loading calibration: {e}")
             return False
         
     def save_calibration(self, output_file: str) -> bool:
@@ -497,11 +497,11 @@ class SGBMStereoPlugin(IStereoVisionProcessor):
             self._image_size = calibration_data['image_size']
             
             self._is_calibrated = True
-            self.logger.info(f"✅ Loaded calibration data - baseline: {self._baseline_distance:.1f}mm")
+            self.logger.info(f"Loaded calibration data - baseline: {self._baseline_distance:.1f}mm")
             return True
             
         except Exception as e:
-            self.logger.error(f"❌ Error loading calibration data: {e}")
+            self.logger.error(f"Error loading calibration data: {e}")
             return False
     
     @property

@@ -188,7 +188,7 @@ class PluginDiscoveryModel:
         
         for module_type in [ModuleType.OBJECT_DETECTION, ModuleType.CALIBRATION, ModuleType.STEREO_VISION]:
             module_dir = self.plugins_root / module_type.value
-            print(f"🔍 Scanning {module_type.value} plugins in {module_dir}...")
+            print(f"Scanning {module_type.value} plugins in {module_dir}...")
             
             if module_dir.exists():
                 if INTERFACES_AVAILABLE:
@@ -221,10 +221,10 @@ class PluginDiscoveryModel:
             "plugins_by_type": plugins_by_type
         }
         
-        print(f"🎉 Plugin discovery complete: {total_found} total plugins found, {total_errors} errors")
-        print(f"📊 Object Detection: {len(plugins_by_type['object_detection'])} plugins")
-        print(f"📊 Calibration: {len(plugins_by_type['calibration'])} plugins")
-        print(f"📊 Stereo Vision: {len(plugins_by_type.get('stereo_vision', []))} plugins")
+        print(f"Plugin discovery complete: {total_found} total plugins found, {total_errors} errors")
+        print(f"Object Detection: {len(plugins_by_type['object_detection'])} plugins")
+        print(f"Calibration: {len(plugins_by_type['calibration'])} plugins")
+        print(f"Stereo Vision: {len(plugins_by_type.get('stereo_vision', []))} plugins")
         return discovery_summary
 
     def _discover_plugins_basic(self, module_dir: Path, module_type: ModuleType) -> Tuple[int, int]:
@@ -256,11 +256,11 @@ class PluginDiscoveryModel:
                 
                 self.available_plugins[module_type][plugin_name] = plugin_info
                 found_count += 1
-                print(f"📁 Found {module_type.value} plugin file: {plugin_file.name}")
+                print(f"Found {module_type.value} plugin file: {plugin_file.name}")
                 
             except Exception as e:
                 error_count += 1
-                print(f"❌ Error processing {plugin_file}: {e}")
+                print(f"Error processing {plugin_file}: {e}")
         
         return found_count, error_count
     
@@ -297,7 +297,7 @@ class PluginDiscoveryModel:
                 error_msg = f"Error loading {plugin_file}: {str(e)}"
                 self.discovery_errors[str(plugin_file)] = error_msg
                 error_count += 1
-                print(f"❌ Error loading {plugin_file}: {e}")
+                print(f"Error loading {plugin_file}: {e}")
         
         return found_count, error_count
     

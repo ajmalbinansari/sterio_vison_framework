@@ -5,7 +5,7 @@ from models.plugin_system import PluginDiscoveryModel, ModuleType
 
 def test_bottle_detection():
     """Test bottle detection with your YOLOv8 plugins"""
-    print("🧪 Testing Bottle Detection...")
+    print("Testing Bottle Detection...")
     
     # Initialize plugin system
     plugin_system = PluginDiscoveryModel("plugins")
@@ -18,12 +18,12 @@ def test_bottle_detection():
     print(f"Object detection plugins: {list(od_plugins.keys())}")
     
     if not od_plugins:
-        print("❌ No object detection plugins found")
+        print("No object detection plugins found")
         return
     
     # Load first available plugin
     plugin_name = list(od_plugins.keys())[0]
-    print(f"🔍 Testing with plugin: {plugin_name}")
+    print(f"Testing with plugin: {plugin_name}")
     
     config = {
         'confidence_threshold': 0.3,  # Lower threshold
@@ -34,21 +34,21 @@ def test_bottle_detection():
     instance_id = plugin_system.load_plugin(ModuleType.OBJECT_DETECTION, plugin_name, config)
     
     if not instance_id:
-        print(f"❌ Failed to load plugin: {plugin_name}")
+        print(f"Failed to load plugin: {plugin_name}")
         return
     
     plugin_instance = plugin_system.get_loaded_plugin(instance_id)
-    print(f"✅ Loaded plugin: {plugin_name}")
+    print(f"Loaded plugin: {plugin_name}")
     
     # Test with camera
-    print("📹 Testing with camera...")
+    print("Testing with camera...")
     cap = cv2.VideoCapture(0, cv2.CAP_AVFOUNDATION)
     
     if not cap.isOpened():
-        print("❌ Cannot open camera")
+        print("Cannot open camera")
         return
     
-    print("🔍 Press 'q' to quit, 's' to save frame")
+    print("Press 'q' to quit, 's' to save frame")
     frame_count = 0
     
     while True:
@@ -68,7 +68,7 @@ def test_bottle_detection():
                 detection_set = plugin_instance.detect_objects(frame_rgb)
                 
                 if detection_set and detection_set.detections:
-                    print(f"🎯 Frame {frame_count}: Found {len(detection_set.detections)} objects")
+                    print(f"Frame {frame_count}: Found {len(detection_set.detections)} objects")
                     
                     # Draw detections
                     for det in detection_set.detections:
@@ -87,10 +87,10 @@ def test_bottle_detection():
                         print(f"  - {det.class_name}: {det.confidence:.3f}")
                 else:
                     if frame_count % 50 == 0:  # Print less frequently
-                        print(f"📷 Frame {frame_count}: No bottles detected")
+                        print(f"Frame {frame_count}: No bottles detected")
                         
             except Exception as e:
-                print(f"❌ Detection error: {e}")
+                print(f"Detection error: {e}")
         
         # Show frame
         cv2.imshow('Bottle Detection Test', frame)
@@ -100,14 +100,14 @@ def test_bottle_detection():
             break
         elif key == ord('s'):
             cv2.imwrite(f'test_frame_{frame_count}.jpg', frame)
-            print(f"💾 Saved test_frame_{frame_count}.jpg")
+            print(f"Saved test_frame_{frame_count}.jpg")
     
     cap.release()
     cv2.destroyAllWindows()
     
     # Cleanup
     plugin_system.unload_plugin(instance_id)
-    print("✅ Test completed")
+    print("Test completed")
 
 if __name__ == "__main__":
     test_bottle_detection()

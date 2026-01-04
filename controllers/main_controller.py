@@ -162,6 +162,12 @@ class MainController:
             'load_calibration': lambda filepath: self.combined_controller.load_calibration(filepath),
             'get_3d_coordinates': lambda result: self.combined_controller.get_3d_coordinates(result),
             'get_cropped_images': lambda: self.combined_controller.get_cropped_detection_images(),
+            
+            'get_current_stereo_frames': lambda: self.combined_controller._capture_stereo_frames(),
+            'get_left_camera_frame': lambda: self.camera_service.capture_frame(self.combined_controller.left_camera_id) if self.combined_controller.left_camera_id is not None else None,
+            'capture_single_frame': lambda camera_id: self.camera_service.capture_frame(camera_id),
+            'get_full_disparity_map': lambda: self.combined_controller.get_full_disparity_map(),
+            'get_rectified_left_frame': lambda: self.combined_controller.get_rectified_left_frame(),
         }
         
         
@@ -194,13 +200,13 @@ class MainController:
     def _update_combined_detection_plugins(self):
         """Update detection plugins specifically for combined view"""
         try:
-            print("🔧 DEBUG: _update_combined_detection_plugins() called")
+            print("DEBUG: _update_combined_detection_plugins() called")
             
             # Get detection plugins from model
             detection_plugins = self.model.get_available_plugins(ModuleType.OBJECT_DETECTION)
             detection_plugin_names = list(detection_plugins.keys()) if detection_plugins else []
             
-            print(f"🔧 DEBUG: Found {len(detection_plugin_names)} detection plugins: {detection_plugin_names}")
+            print(f"DEBUG: Found {len(detection_plugin_names)} detection plugins: {detection_plugin_names}")
             
             # Update combined view specifically
             if hasattr(self.view, 'combined_view') and self.view.combined_view:
@@ -213,25 +219,25 @@ class MainController:
                     detection_plugins=detection_plugin_names,
                     stereo_plugins=stereo_plugin_names
                 )
-                print("✅ Updated combined view detection plugins")
+                print(" Updated combined view detection plugins")
             else:
-                print("❌ Combined view not available")
+                print(" Combined view not available")
                 
         except Exception as e:
-            print(f"❌ Error updating combined detection plugins: {e}")
+            print(f" Error updating combined detection plugins: {e}")
             import traceback
             traceback.print_exc()
 
     def _update_combined_stereo_plugins(self):
         """Update stereo plugins specifically for combined view"""
         try:
-            print("🔧 DEBUG: _update_combined_stereo_plugins() called")
+            print("DEBUG: _update_combined_stereo_plugins() called")
             
             # Get stereo plugins from model
             stereo_plugins = self.model.get_available_plugins(ModuleType.STEREO_VISION)
             stereo_plugin_names = list(stereo_plugins.keys()) if stereo_plugins else []
             
-            print(f"🔧 DEBUG: Found {len(stereo_plugin_names)} stereo plugins: {stereo_plugin_names}")
+            print(f"DEBUG: Found {len(stereo_plugin_names)} stereo plugins: {stereo_plugin_names}")
             
             # Update combined view specifically
             if hasattr(self.view, 'combined_view') and self.view.combined_view:
@@ -244,40 +250,40 @@ class MainController:
                     detection_plugins=detection_plugin_names,
                     stereo_plugins=stereo_plugin_names
                 )
-                print("✅ Updated combined view stereo plugins")
+                print(" Updated combined view stereo plugins")
             else:
-                print("❌ Combined view not available")
+                print(" Combined view not available")
                 
         except Exception as e:
-            print(f"❌ Error updating combined stereo plugins: {e}")
+            print(f" Error updating combined stereo plugins: {e}")
             import traceback
             traceback.print_exc()
 
     def _update_combined_cameras(self):
         """Update cameras specifically for combined view"""
         try:
-            print("🔧 DEBUG: _update_combined_cameras() called")
+            print("DEBUG: _update_combined_cameras() called")
             
             # Discover cameras
             cameras = self.camera_controller.discover_cameras()
-            print(f"🔧 DEBUG: Found cameras: {cameras}")
+            print(f"DEBUG: Found cameras: {cameras}")
             
             # Update combined view camera lists
             if hasattr(self.view, 'combined_view') and self.view.combined_view:
                 self.view.combined_view._update_camera_lists(cameras)
-                print("✅ Updated combined view camera lists")
+                print(" Updated combined view camera lists")
             else:
-                print("❌ Combined view not available")
+                print(" Combined view not available")
                 
         except Exception as e:
-            print(f"❌ Error updating combined cameras: {e}")
+            print(f" Error updating combined cameras: {e}")
             import traceback
             traceback.print_exc()
 
     def _update_combined_plugins(self):
         """Update available plugins for combined processing"""
         try:
-            print("🔧 DEBUG: _update_combined_plugins() called")
+            print("DEBUG: _update_combined_plugins() called")
             
             # Get both types of plugins
             detection_plugins = self.model.get_available_plugins(ModuleType.OBJECT_DETECTION)
@@ -286,8 +292,8 @@ class MainController:
             stereo_plugins = self.model.get_available_plugins(ModuleType.STEREO_VISION)
             stereo_plugin_names = list(stereo_plugins.keys()) if stereo_plugins else []
             
-            print(f"🔧 DEBUG: Detection plugins: {detection_plugin_names}")
-            print(f"🔧 DEBUG: Stereo plugins: {stereo_plugin_names}")
+            print(f"DEBUG: Detection plugins: {detection_plugin_names}")
+            print(f"DEBUG: Stereo plugins: {stereo_plugin_names}")
             
             # Update the combined view with available plugins
             if hasattr(self.view, 'combined_view') and self.view.combined_view:
@@ -295,12 +301,12 @@ class MainController:
                     detection_plugins=detection_plugin_names,
                     stereo_plugins=stereo_plugin_names
                 )
-                print(f"✅ Updated combined view: {len(detection_plugin_names)} detection, {len(stereo_plugin_names)} stereo plugins")
+                print(f" Updated combined view: {len(detection_plugin_names)} detection, {len(stereo_plugin_names)} stereo plugins")
             else:
-                print("❌ Combined view not available")
+                print(" Combined view not available")
             
         except Exception as e:
-            print(f"❌ Error updating combined plugins: {e}")
+            print(f" Error updating combined plugins: {e}")
             import traceback
             traceback.print_exc()
 
@@ -332,31 +338,31 @@ class MainController:
         # Update view status based on result
         if hasattr(self.view, 'calibration_view') and self.view.calibration_view:
             if success:
-                self.view.calibration_view.update_plugin_status(f"✅ {plugin_name} loaded", "green")
+                self.view.calibration_view.update_plugin_status(f" {plugin_name} loaded", "green")
             else:
-                self.view.calibration_view.update_plugin_status(f"❌ Failed to load {plugin_name}", "red")
+                self.view.calibration_view.update_plugin_status(f" Failed to load {plugin_name}", "red")
         
         return success
     
     # Navigation handlers - switch between controllers
     def _handle_show_calibration(self):
         """Switch to calibration controller"""
-        print("🎯 DEBUG: _handle_show_calibration() called")
+        print("DEBUG: _handle_show_calibration() called")
         
         self._deactivate_current_controller()
         self.active_controller = self.calibration_controller
         self.calibration_controller.activate()
         
-        print("🎯 DEBUG: About to show calibration tab")
+        print("DEBUG: About to show calibration tab")
         self.view.show_calibration_tab()
-        print("🎯 DEBUG: Calibration tab shown")
+        print("DEBUG: Calibration tab shown")
         
-        print("🎯 DEBUG: About to call _update_calibration_plugins()")
+        print("DEBUG: About to call _update_calibration_plugins()")
         self._update_calibration_plugins()
-        print("🎯 DEBUG: Called _update_calibration_plugins()")
+        print("DEBUG: Called _update_calibration_plugins()")
         
         self.view.update_status("Calibration interface opened")
-        print("🎯 DEBUG: _handle_show_calibration() complete")
+        print("DEBUG: _handle_show_calibration() complete")
     
     def _handle_show_object_detection(self):
         """Switch to detection controller"""
@@ -386,23 +392,23 @@ class MainController:
     
     def _handle_show_combined_detection_stereo(self):
         """Switch to combined detection + stereo controller"""
-        print("🎯 DEBUG: _handle_show_combined_detection_stereo() called")
+        print("DEBUG: _handle_show_combined_detection_stereo() called")
         
         self._deactivate_current_controller()
         self.active_controller = self.combined_controller
         self.combined_controller.activate()
         
-        print("🎯 DEBUG: About to show combined tab")
+        print("DEBUG: About to show combined tab")
         self.view.show_combined_tab()
-        print("🎯 DEBUG: Combined tab shown")
+        print("DEBUG: Combined tab shown")
         
-        # 🔧 FIXED: Update plugins when tab is activated (like other tabs do)
-        print("🎯 DEBUG: About to call _update_combined_plugins()")
+        # FIXED: Update plugins when tab is activated (like other tabs do)
+        print("DEBUG: About to call _update_combined_plugins()")
         self._update_combined_plugins()
-        print("🎯 DEBUG: _update_combined_plugins() complete")
+        print("DEBUG: _update_combined_plugins() complete")
         
         self.view.update_status("Combined Detection + Stereo interface opened")
-        print("🎯 DEBUG: _handle_show_combined_detection_stereo() complete")
+        print("DEBUG: _handle_show_combined_detection_stereo() complete")
         
     def _update_combined_plugins(self):
         """Update available plugins for combined processing"""
@@ -421,45 +427,45 @@ class MainController:
                     detection_plugins=detection_plugin_names,
                     stereo_plugins=stereo_plugin_names
                 )
-                print(f"✅ Updated combined view: {len(detection_plugin_names)} detection, {len(stereo_plugin_names)} stereo plugins")
+                print(f" Updated combined view: {len(detection_plugin_names)} detection, {len(stereo_plugin_names)} stereo plugins")
             
         except Exception as e:
-            print(f"❌ Error updating combined plugins: {e}")
+            print(f" Error updating combined plugins: {e}")
     
     # Update methods for views
     def _update_calibration_plugins(self) -> None:
         """Debug version to see exactly what's happening"""
         print("=" * 50)
-        print("🔧 DEBUG: _update_calibration_plugins() called")
+        print("DEBUG: _update_calibration_plugins() called")
         
         # Check if view exists
-        print(f"🔧 DEBUG: hasattr(view, 'calibration_view'): {hasattr(self.view, 'calibration_view')}")
+        print(f"DEBUG: hasattr(view, 'calibration_view'): {hasattr(self.view, 'calibration_view')}")
         if hasattr(self.view, 'calibration_view'):
-            print(f"🔧 DEBUG: calibration_view is not None: {self.view.calibration_view is not None}")
+            print(f"DEBUG: calibration_view is not None: {self.view.calibration_view is not None}")
             
             # Check if the combo box exists
             if self.view.calibration_view and hasattr(self.view.calibration_view, 'plugin_combo'):
-                print("🔧 DEBUG: plugin_combo exists")
-                print(f"🔧 DEBUG: plugin_combo widget: {self.view.calibration_view.plugin_combo}")
+                print("DEBUG: plugin_combo exists")
+                print(f"DEBUG: plugin_combo widget: {self.view.calibration_view.plugin_combo}")
             else:
-                print("❌ DEBUG: plugin_combo does NOT exist")
+                print(" DEBUG: plugin_combo does NOT exist")
         
         try:
             # Get plugins
             cal_plugins = self.model.get_available_plugins(ModuleType.CALIBRATION)
             plugin_names = list(cal_plugins.keys()) if cal_plugins else []
-            print(f"🔧 DEBUG: plugin_names from model: {plugin_names}")
+            print(f"DEBUG: plugin_names from model: {plugin_names}")
             
             # Try to update view
             if hasattr(self.view, 'calibration_view') and self.view.calibration_view:
-                print("🔧 DEBUG: About to call update_plugin_list()")
+                print("DEBUG: About to call update_plugin_list()")
                 self.view.calibration_view.update_plugin_list(plugin_names)
-                print("🔧 DEBUG: Called update_plugin_list() successfully")
+                print("DEBUG: Called update_plugin_list() successfully")
             else:
-                print("❌ DEBUG: Cannot update - calibration_view not ready")
+                print(" DEBUG: Cannot update - calibration_view not ready")
                 
         except Exception as e:
-            print(f"❌ DEBUG: Exception in _update_calibration_plugins: {e}")
+            print(f" DEBUG: Exception in _update_calibration_plugins: {e}")
             import traceback
             traceback.print_exc()
         
@@ -550,7 +556,7 @@ class MainController:
         self.model.set_document_content(welcome_content)
     def _handle_show_stereo_vision(self):
         """Switch to stereo vision controller"""
-        print("🎯 DEBUG: _handle_show_stereo_vision() called")
+        print("DEBUG: _handle_show_stereo_vision() called")
         
         self._deactivate_current_controller()
         self.active_controller = self.stereo_vision_controller
@@ -565,15 +571,15 @@ class MainController:
         try:
             stereo_plugins = self.model.get_available_plugins(ModuleType.STEREO_VISION)
             plugin_names = list(stereo_plugins.keys()) if stereo_plugins else []
-            print(f"🔧 DEBUG: Stereo vision plugin names: {plugin_names}")
+            print(f"DEBUG: Stereo vision plugin names: {plugin_names}")
             
             if hasattr(self.view, 'stereo_vision_view') and self.view.stereo_vision_view:
                 self.view.stereo_vision_view.update_plugin_list(plugin_names)
             else:
-                print("❌ DEBUG: Cannot update - stereo_vision_view not ready")
+                print(" DEBUG: Cannot update - stereo_vision_view not ready")
                 
         except Exception as e:
-            print(f"❌ DEBUG: Exception in _update_stereo_plugins: {e}")
+            print(f" DEBUG: Exception in _update_stereo_plugins: {e}")
             import traceback
             traceback.print_exc()
 

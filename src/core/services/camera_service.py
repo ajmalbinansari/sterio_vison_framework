@@ -76,13 +76,13 @@ class CameraService:
         # Select appropriate backend
         if self.is_macos:
             self.camera_backend = cv2.CAP_AVFOUNDATION
-            self.logger.info("🍎 macOS detected - Using AVFoundation backend")
+            self.logger.info("macOS detected - Using AVFoundation backend")
         elif self.is_windows:
             self.camera_backend = cv2.CAP_DSHOW
-            self.logger.info("🪟 Windows detected - Using DirectShow backend")
+            self.logger.info("Windows detected - Using DirectShow backend")
         else:
             self.camera_backend = cv2.CAP_V4L2
-            self.logger.info("🐧 Linux detected - Using V4L2 backend")
+            self.logger.info("Linux detected - Using V4L2 backend")
         
         # Camera state
         self.available_cameras: List[int] = []
@@ -109,7 +109,7 @@ class CameraService:
         self.frame_counts: Dict[int, int] = {}
         self.last_fps_check: float = time.time()
         
-        self.logger.info("🎥 Camera Service initialized")
+        self.logger.info("Camera Service initialized")
         
         # Auto-discover cameras on startup
         self.discover_cameras()
@@ -119,7 +119,7 @@ class CameraService:
         Discover available cameras with better macOS support
         FIXED: Reduced max_cameras and better error handling
         """
-        self.logger.info(f"🔍 Discovering cameras on {platform.system()} (checking {max_cameras} indices)...")
+        self.logger.info(f"Discovering cameras on {platform.system()} (checking {max_cameras} indices)...")
         
         discovered = []
         
@@ -138,23 +138,23 @@ class CameraService:
                     if ret and frame is not None:
                         height, width = frame.shape[:2]
                         discovered.append(i)
-                        self.logger.info(f"✅ Camera {i} discovered: {width}x{height}")
+                        self.logger.info(f"Camera {i} discovered: {width}x{height}")
                     else:
-                        self.logger.debug(f"❌ Camera {i} opened but no frame (may need permissions)")
+                        self.logger.debug(f"Camera {i} opened but no frame (may need permissions)")
                 else:
-                    self.logger.debug(f"❌ Camera {i} failed to open")
+                    self.logger.debug(f"Camera {i} failed to open")
                 
                 cap.release()
                 
             except Exception as e:
-                self.logger.debug(f"❌ Camera {i} error: {e}")
+                self.logger.debug(f"Camera {i} error: {e}")
                 continue
         
         with self.lock:
             self.available_cameras = discovered
         
         if not discovered:
-            self.logger.warning("⚠️ No cameras found! This might be due to:")
+            self.logger.warning("No cameras found! This might be due to:")
             if self.is_macos:
                 self.logger.warning("   - Camera permissions not granted to Python/Terminal")
                 self.logger.warning("   - Go to System Preferences > Security & Privacy > Camera")
@@ -162,7 +162,7 @@ class CameraService:
             self.logger.warning("   - Cameras in use by another application")
             self.logger.warning("   - No cameras connected to the system")
         else:
-            self.logger.info(f"🎥 Camera discovery complete: {len(discovered)} cameras found: {discovered}")
+            self.logger.info(f"Camera discovery complete: {len(discovered)} cameras found: {discovered}")
         
         return discovered
     
@@ -201,13 +201,13 @@ class CameraService:
                             callback: Optional[Callable] = None,
                             priority: int = 0) -> bool:
         """Request access to cameras with better error handling"""
-        self.logger.info(f"📝 Camera access request from {consumer_id}: {cameras_needed} ({access_mode.value})")
-        print(f"🔧 CAMERA SERVICE CALL: consumer_id={repr(consumer_id)}, cameras_needed={repr(cameras_needed)}")
+        self.logger.info(f"Camera access request from {consumer_id}: {cameras_needed} ({access_mode.value})")
+        print(f"CAMERA SERVICE CALL: consumer_id={repr(consumer_id)}, cameras_needed={repr(cameras_needed)}")
         with self.lock:
             # Validate cameras exist
             for camera_id in cameras_needed:
                 if camera_id not in self.available_cameras:
-                    self.logger.error(f"❌ Camera {camera_id} not available. Available: {self.available_cameras}")
+                    self.logger.error(f"Camera {camera_id} not available. Available: {self.available_cameras}")
                     return False
             
             # Check for conflicts
@@ -216,7 +216,7 @@ class CameraService:
                 for camera_id in cameras_needed:
                     if camera_id in self.active_cameras:
                         current_owner = self._get_camera_owner(camera_id)
-                        self.logger.warning(f"❌ Camera {camera_id} already in use by {current_owner}")
+                        self.logger.warning(f"Camera {camera_id} already in use by {current_owner}")
                         return False
                 
                 # Grant exclusive access
@@ -243,16 +243,16 @@ class CameraService:
             self.access_requests.append(request)
             self.active_consumers[consumer_id] = request
             
-            self.logger.info(f"✅ Camera access granted to {consumer_id}")
+            self.logger.info(f"Camera access granted to {consumer_id}")
             return True
     
     def release_camera_access(self, consumer_id: str) -> bool:
         """Release camera access for a consumer"""
-        self.logger.info(f"🔓 Releasing camera access for {consumer_id}")
+        self.logger.info(f"Releasing camera access for {consumer_id}")
         
         with self.lock:
             if consumer_id not in self.active_consumers:
-                self.logger.warning(f"❌ {consumer_id} does not have active camera access")
+                self.logger.warning(f"{consumer_id} does not have active camera access")
                 return False
             
             request = self.active_consumers[consumer_id]
@@ -271,7 +271,7 @@ class CameraService:
             # Remove from requests list
             self.access_requests = [r for r in self.access_requests if r.consumer_id != consumer_id]
             
-            self.logger.info(f"✅ Camera access released for {consumer_id}")
+            self.logger.info(f"Camera access released for {consumer_id}")
             return True
     
     def start_streaming(self) -> bool:
@@ -280,7 +280,7 @@ class CameraService:
             self.logger.warning("Camera streaming already active")
             return True
         
-        self.logger.info("🎬 Starting camera streaming service...")
+        self.logger.info("Starting camera streaming service...")
         
         with self.lock:
             if not self.active_cameras:
@@ -294,7 +294,7 @@ class CameraService:
             self.stream_thread = threading.Thread(target=self._streaming_loop, daemon=True)
             self.stream_thread.start()
             
-            self.logger.info("✅ Camera streaming started")
+            self.logger.info("Camera streaming started")
             return True
     
     def stop_streaming_service(self) -> None:
@@ -302,7 +302,7 @@ class CameraService:
         if not self.streaming_active:
             return
         
-        self.logger.info("⏹️ Stopping camera streaming service...")
+        self.logger.info("Stopping camera streaming service...")
         
         self.stop_streaming.set()
         self.streaming_active = False
@@ -310,7 +310,7 @@ class CameraService:
         if self.stream_thread and self.stream_thread.is_alive():
             self.stream_thread.join(timeout=2.0)
         
-        self.logger.info("✅ Camera streaming stopped")
+        self.logger.info("Camera streaming stopped")
     
     def get_latest_frame(self, camera_id: int) -> Optional[np.ndarray]:
         """Get the latest frame from a specific camera"""
@@ -422,7 +422,7 @@ class CameraService:
                 actual_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
                 actual_fps = cap.get(cv2.CAP_PROP_FPS)
                 
-                self.logger.info(f"✅ Camera {camera_id} configured: {actual_width}x{actual_height}@{actual_fps:.1f}fps")
+                self.logger.info(f"Camera {camera_id} configured: {actual_width}x{actual_height}@{actual_fps:.1f}fps")
                 return success
                 
             except Exception as e:
@@ -456,7 +456,7 @@ class CameraService:
             self._open_camera(camera_id, config)
         
         self.exclusive_owner = consumer_id
-        self.logger.info(f"🔒 Exclusive access granted to {consumer_id} for cameras {cameras_needed}")
+        self.logger.info(f"Exclusive access granted to {consumer_id} for cameras {cameras_needed}")
     
     def _grant_shared_access(self, consumer_id: str, cameras_needed: List[int], 
                            config: Optional[CameraConfig], callback: Optional[Callable]):
@@ -476,7 +476,7 @@ class CameraService:
     
     def _handle_calibration_access(self, consumer_id: str, cameras_needed: List[int], config: Optional[CameraConfig]):
         """Handle calibration access - can override other users"""
-        self.logger.info(f"🎯 Handling calibration access for {consumer_id}")
+        self.logger.info(f"Handling calibration access for {consumer_id}")
         
         # Stop streaming to other consumers
         if self.streaming_active:
@@ -485,7 +485,7 @@ class CameraService:
         # Notify other consumers they're being suspended
         for other_consumer in list(self.active_consumers.keys()):
             if other_consumer != consumer_id:
-                self.logger.info(f"⏸️ Suspending {other_consumer} for calibration")
+                self.logger.info(f"Suspending {other_consumer} for calibration")
         
         # Grant exclusive access for calibration
         self._grant_exclusive_access(consumer_id, cameras_needed, config)
@@ -500,7 +500,7 @@ class CameraService:
                           if req.access_mode == CameraAccessMode.SHARED]
         
         if shared_consumers:
-            self.logger.info("🔄 Restoring shared camera access")
+            self.logger.info("Restoring shared camera access")
             for request in shared_consumers:
                 self._grant_shared_access(request.consumer_id, request.cameras_needed, 
                                         request.config, request.callback)
@@ -521,7 +521,7 @@ class CameraService:
             self.active_cameras[camera_id] = cap
             self.frame_counts[camera_id] = 0
             
-            self.logger.info(f"📹 Camera {camera_id} opened with backend {self.camera_backend}")
+            self.logger.info(f"Camera {camera_id} opened with backend {self.camera_backend}")
             
         except Exception as e:
             self.logger.error(f"Failed to open camera {camera_id}: {e}")
@@ -538,7 +538,7 @@ class CameraService:
                 if camera_id in self.latest_frames:
                     del self.latest_frames[camera_id]
                 
-                self.logger.debug(f"📴 Camera {camera_id} closed")
+                self.logger.debug(f"Camera {camera_id} closed")
             except Exception as e:
                 self.logger.error(f"Error closing camera {camera_id}: {e}")
     
@@ -559,7 +559,7 @@ class CameraService:
     
     def _streaming_loop(self):
         """Main streaming loop that runs in background thread"""
-        self.logger.debug("🎬 Streaming loop started")
+        self.logger.debug("Streaming loop started")
         
         while not self.stop_streaming.is_set() and self.streaming_active:
             try:
@@ -612,7 +612,7 @@ class CameraService:
                 self.logger.error(f"Error in streaming loop: {e}")
                 time.sleep(0.1)  # Brief pause on error
         
-        self.logger.debug("🏁 Streaming loop ended")
+        self.logger.debug("Streaming loop ended")
     
     def _calculate_frame_rates(self) -> Dict[int, float]:
         """Calculate current frame rates for active cameras"""
@@ -635,7 +635,7 @@ class CameraService:
     
     def cleanup(self):
         """Cleanup camera service resources"""
-        self.logger.info("🧹 Cleaning up camera service...")
+        self.logger.info("Cleaning up camera service...")
         
         self.stop_streaming_service()
         self._close_all_cameras()
@@ -647,7 +647,7 @@ class CameraService:
             self.latest_frames.clear()
             self.exclusive_owner = None
         
-        self.logger.info("✅ Camera service cleanup complete")
+        self.logger.info("Camera service cleanup complete")
     
     def __del__(self):
         """Destructor - cleanup on deletion"""

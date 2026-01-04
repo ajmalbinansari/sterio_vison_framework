@@ -33,7 +33,7 @@ class TestCalibrationController:
         # Register callbacks
         self._register_callbacks()
         
-        print("🧪 Test calibration controller initialized")
+        print("Test calibration controller initialized")
     
     def _register_callbacks(self):
         """Register test callbacks"""
@@ -51,28 +51,28 @@ class TestCalibrationController:
         for event, callback in callbacks.items():
             self.calibration_view.register_callback(event, callback)
         
-        print(f"✅ Registered {len(callbacks)} test callbacks")
+        print(f"Registered {len(callbacks)} test callbacks")
     
     def _handle_detect_cameras(self):
         """Test camera detection"""
-        print("🔍 TEST: Detecting cameras...")
+        print("TEST: Detecting cameras...")
         cameras = self.camera_service.discover_cameras()
-        print(f"📊 TEST: Found cameras: {cameras}")
+        print(f"TEST: Found cameras: {cameras}")
         return cameras
     
     def _handle_left_camera_changed(self, camera_id):
         """Test left camera change"""
         self.left_camera_id = camera_id
-        print(f"🎥 TEST: Left camera set to {camera_id}")
+        print(f"TEST: Left camera set to {camera_id}")
     
     def _handle_right_camera_changed(self, camera_id):
         """Test right camera change"""
         self.right_camera_id = camera_id
-        print(f"🎥 TEST: Right camera set to {camera_id}")
+        print(f"TEST: Right camera set to {camera_id}")
     
     def _handle_start_preview(self, left_id, right_id):
         """Test preview start"""
-        print(f"🎬 TEST: Starting preview - Left: {left_id}, Right: {right_id}")
+        print(f"TEST: Starting preview - Left: {left_id}, Right: {right_id}")
         
         try:
             self.left_camera_id = left_id
@@ -90,22 +90,22 @@ class TestCalibrationController:
                 streaming_success = self.camera_service.start_streaming()
                 if streaming_success:
                     self.calibration_previewing = True
-                    print("✅ TEST: Preview started successfully")
+                    print("TEST: Preview started successfully")
                     return True
                 else:
-                    print("❌ TEST: Streaming failed")
+                    print("TEST: Streaming failed")
                     return False
             else:
-                print("❌ TEST: Camera access failed")
+                print("TEST: Camera access failed")
                 return False
                 
         except Exception as e:
-            print(f"❌ TEST: Preview error: {e}")
+            print(f"TEST: Preview error: {e}")
             return False
     
     def _handle_stop_preview(self):
         """Test preview stop"""
-        print("⏹️ TEST: Stopping preview")
+        print("TEST: Stopping preview")
         self.calibration_previewing = False
         self.camera_service.release_camera_access("test_calibration")
     
@@ -130,18 +130,18 @@ class TestCalibrationController:
                 return (left_frame, right_frame)
             
         except Exception as e:
-            print(f"❌ TEST: Frame capture error: {e}")
+            print(f"TEST: Frame capture error: {e}")
         
         return None
     
     def _handle_capture_image_pair(self):
         """Test image capture"""
-        print("📸 TEST: Capturing image pair")
+        print("TEST: Capturing image pair")
         return True  # Fake success for UI testing
     
     def _handle_test_pattern(self):
         """Test pattern detection"""
-        print("🔍 TEST: Testing pattern detection")
+        print("TEST: Testing pattern detection")
         return {
             'left_detected': True,
             'right_detected': True,
@@ -157,7 +157,7 @@ class TestCalibrationController:
 
 def main():
     """Run calibration UI test"""
-    print("🧪 Calibration UI Test")
+    print("Calibration UI Test")
     print("=" * 50)
     
     root = tk.Tk()
@@ -174,7 +174,7 @@ def main():
     
     root.protocol("WM_DELETE_WINDOW", on_closing)
     
-    print("🚀 Starting UI test...")
+    print("Starting UI test...")
     print("\nTest Steps:")
     print("1. Click 'Detect Cameras'")
     print("2. Select different cameras for left/right")

@@ -11,7 +11,7 @@ import importlib.util
 def check_stereo_vision_plugins():
     """Check stereo vision plugin files and imports"""
     
-    print("🔍 STEREO VISION PLUGIN DIAGNOSTIC")
+    print("STEREO VISION PLUGIN DIAGNOSTIC")
     print("=" * 50)
     
     # 1. Check directory structure
@@ -28,16 +28,16 @@ def check_stereo_vision_plugins():
         for f in py_files:
             print(f"     - {f.name}")
     else:
-        print("   ❌ plugins/stereo_vision/ directory not found!")
+        print("   plugins/stereo_vision/ directory not found!")
         return
     
     # 2. Check interface import
     print("\n2. CHECKING INTERFACE IMPORT:")
     try:
         from src.core.interfaces.stereo_vision import IStereoVisionProcessor
-        print("   ✅ IStereoVisionProcessor imported successfully")
+        print("   IStereoVisionProcessor imported successfully")
     except ImportError as e:
-        print(f"   ❌ Failed to import IStereoVisionProcessor: {e}")
+        print(f"   Failed to import IStereoVisionProcessor: {e}")
         return
     
     # 3. Check specific plugin files
@@ -60,7 +60,7 @@ def check_stereo_vision_plugins():
                 if spec and spec.loader:
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)
-                    print("     ✅ Module loads successfully")
+                    print("     Module loads successfully")
                     
                     # Look for plugin classes
                     classes = []
@@ -77,23 +77,23 @@ def check_stereo_vision_plugins():
                         try:
                             plugin_class = getattr(module, classes[0])
                             instance = plugin_class({})
-                            print("     ✅ Plugin instantiates successfully")
-                            
+                            print("     Plugin instantiates successfully")
+
                             # Check metadata
                             if hasattr(instance, 'metadata'):
                                 metadata = instance.metadata
                                 print(f"     Plugin name: {metadata.name}")
                                 print(f"     Module type: {metadata.module_type}")
                             else:
-                                print("     ⚠️  No metadata property found")
-                                
+                                print("     No metadata property found")
+
                         except Exception as e:
-                            print(f"     ❌ Failed to instantiate plugin: {e}")
+                            print(f"     Failed to instantiate plugin: {e}")
                 else:
-                    print("     ❌ Could not create module spec")
+                    print("     Could not create module spec")
                     
             except Exception as e:
-                print(f"     ❌ Failed to load module: {e}")
+                print(f"     Failed to load module: {e}")
     
     # 4. Check plugin system integration
     print("\n4. CHECKING PLUGIN SYSTEM INTEGRATION:")
@@ -101,7 +101,7 @@ def check_stereo_vision_plugins():
         from models.plugin_system import PluginDiscoveryModel, ModuleType
         discovery = PluginDiscoveryModel()
         
-        print("   ✅ Plugin discovery system imported")
+        print("   Plugin discovery system imported")
         print(f"   ModuleType.STEREO_VISION: {ModuleType.STEREO_VISION}")
         print(f"   Available interfaces: {list(discovery.MODULE_INTERFACES.keys())}")
         
@@ -117,7 +117,7 @@ def check_stereo_vision_plugins():
                 print(f"       Errors: {info.validation_errors}")
         
     except Exception as e:
-        print(f"   ❌ Plugin system integration failed: {e}")
+        print(f"   Plugin system integration failed: {e}")
         import traceback
         traceback.print_exc()
     

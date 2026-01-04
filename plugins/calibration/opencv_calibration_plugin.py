@@ -36,7 +36,7 @@ class OpenCVCalibrationPlugin(ICalibrationModule):
         self.captured_images: List[StereoImagePair] = []
         self.calibration_results: Optional[CalibrationResults] = None
         
-        self.logger.info("🎯 OpenCV Calibration Plugin initialized (logic only)")
+        self.logger.info("OpenCV Calibration Plugin initialized (logic only)")
     
     @property
     def metadata(self) -> PluginMetadata:
@@ -77,14 +77,14 @@ class OpenCVCalibrationPlugin(ICalibrationModule):
             self.max_working_depth = config.get('max_working_depth', self.max_working_depth)
             self.min_quality_score = config.get('min_quality_score', self.min_quality_score)
         
-        self.logger.info("✅ OpenCV Calibration Plugin initialized")
+        self.logger.info("OpenCV Calibration Plugin initialized")
         return True
     
     def cleanup(self) -> None:
         """Cleanup plugin resources"""
         self.captured_images.clear()
         self.calibration_results = None
-        self.logger.info("🧹 OpenCV Calibration Plugin cleaned up")
+        self.logger.info("OpenCV Calibration Plugin cleaned up")
     
     def calibrate(self, calibration_input: CalibrationInput) -> CalibrationResults:
         """Perform enhanced OpenCV stereo calibration"""
@@ -136,14 +136,14 @@ class OpenCVCalibrationPlugin(ICalibrationModule):
         self.logger.info(f"Successfully detected patterns in {successful_detections} image pairs")
         
         # ADD THIS DEBUG:
-        print(f"🎯 CALIBRATION DEBUG: Found {successful_detections} valid patterns")
-        print(f"🎯 CALIBRATION DEBUG: objpoints length: {len(objpoints)}")
-        print(f"🎯 CALIBRATION DEBUG: imgpoints_left length: {len(imgpoints_left)}")
-        print(f"🎯 CALIBRATION DEBUG: imgpoints_right length: {len(imgpoints_right)}")
+        print(f"CALIBRATION DEBUG: Found {successful_detections} valid patterns")
+        print(f"CALIBRATION DEBUG: objpoints length: {len(objpoints)}")
+        print(f"CALIBRATION DEBUG: imgpoints_left length: {len(imgpoints_left)}")
+        print(f"CALIBRATION DEBUG: imgpoints_right length: {len(imgpoints_right)}")
         if objpoints:
-            print(f"🎯 CALIBRATION DEBUG: First objpoint shape: {objpoints[0].shape}")
+            print(f"CALIBRATION DEBUG: First objpoint shape: {objpoints[0].shape}")
         if imgpoints_left:
-            print(f"🎯 CALIBRATION DEBUG: First left corners shape: {imgpoints_left[0].shape}")
+            print(f"CALIBRATION DEBUG: First left corners shape: {imgpoints_left[0].shape}")
         
         # Get image size from first image
         image_size = (calibration_input.image_pairs[0].left_image.shape[1], 
@@ -257,7 +257,7 @@ class OpenCVCalibrationPlugin(ICalibrationModule):
                 f"Calibration quality too low: {quality_score:.3f} < {self.min_quality_score}")
         
         self.calibration_results = results
-        self.logger.info(f"✅ Calibration completed - Quality score: {quality_score:.3f}")
+        self.logger.info(f"Calibration completed - Quality score: {quality_score:.3f}")
         
         return results
     

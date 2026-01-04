@@ -18,7 +18,7 @@ class CameraController(BaseController):
             self.camera_service.discover_cameras()
             return True
         except Exception as e:
-            print(f"❌ Camera controller initialization failed: {e}")
+            print(f"Camera controller initialization failed: {e}")
             return False
     
     def cleanup(self) -> None:

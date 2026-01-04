@@ -21,7 +21,7 @@ class CombinedDetectionStereoController(BaseController):
     
     def __init__(self, model, camera_service, main_controller=None):
         super().__init__(main_controller)
-        self.model = model  # 🔧 FIXED: Use model like other controllers
+        self.model = model  # FIXED: Use model like other controllers
         self.camera_service = camera_service
         
         # Combined plugin instance
@@ -57,20 +57,20 @@ class CombinedDetectionStereoController(BaseController):
     def initialize(self) -> bool:
         """Initialize the combined controller"""
         try:
-            print("🔧 DEBUG: CombinedDetectionStereoController.initialize() called")
+            print("DEBUG: CombinedDetectionStereoController.initialize() called")
             
             # Refresh available plugins
             self.refresh_available_plugins()
             
             # Get initial camera list from camera service
             self.available_cameras = self.camera_service.available_cameras
-            print(f"🔧 DEBUG: Initial cameras from service: {self.available_cameras}")
+            print(f"DEBUG: Initial cameras from service: {self.available_cameras}")
             
-            print("✅ Combined Detection + Stereo Controller initialized")
+            print("Combined Detection + Stereo Controller initialized")
             return True
             
         except Exception as e:
-            print(f"❌ Failed to initialize combined controller: {e}")
+            print(f"Failed to initialize combined controller: {e}")
             import traceback
             traceback.print_exc()
             return False
@@ -86,15 +86,15 @@ class CombinedDetectionStereoController(BaseController):
                 # Clean up any resources if the plugin has cleanup methods
                 self.combined_plugin = None
             
-            print("✅ Combined controller cleanup completed")
+            print("Combined controller cleanup completed")
             
         except Exception as e:
-            print(f"⚠️ Error during combined controller cleanup: {e}")
+            print(f"Error during combined controller cleanup: {e}")
     
     def activate(self) -> None:
         """Activate this controller"""
         super().activate()
-        print("🎯 Combined Detection + Stereo controller activated")
+        print("Combined Detection + Stereo controller activated")
         
         # Refresh data when activated
         self.refresh_available_plugins()
@@ -107,30 +107,30 @@ class CombinedDetectionStereoController(BaseController):
             self.stop_live_processing()
         
         super().deactivate()
-        print("🎯 Combined Detection + Stereo controller deactivated")
+        print("Combined Detection + Stereo controller deactivated")
     
     def refresh_available_plugins(self) -> bool:
         """Refresh available detection and stereo plugins"""
         try:
-            print("🔧 DEBUG: CombinedController.refresh_available_plugins() called")
+            print("DEBUG: CombinedController.refresh_available_plugins() called")
             
             # Get detection plugins through model (like other controllers)
             detection_plugins = self.model.get_available_plugins(ModuleType.OBJECT_DETECTION)
             self.available_detection_plugins = list(detection_plugins.keys()) if detection_plugins else []
-            print(f"🔧 DEBUG: Detection plugins found: {self.available_detection_plugins}")
+            print(f"DEBUG: Detection plugins found: {self.available_detection_plugins}")
             
             # Get stereo plugins through model
             stereo_plugins = self.model.get_available_plugins(ModuleType.STEREO_VISION)
             self.available_stereo_plugins = list(stereo_plugins.keys()) if stereo_plugins else []
-            print(f"🔧 DEBUG: Stereo plugins found: {self.available_stereo_plugins}")
+            print(f"DEBUG: Stereo plugins found: {self.available_stereo_plugins}")
             
-            print(f"🔧 DEBUG: Refreshed plugins - Detection: {len(self.available_detection_plugins)}, "
+            print(f"DEBUG: Refreshed plugins - Detection: {len(self.available_detection_plugins)}, "
                   f"Stereo: {len(self.available_stereo_plugins)}")
             
             return True
             
         except Exception as e:
-            print(f"❌ Error refreshing plugins: {e}")
+            print(f"Error refreshing plugins: {e}")
             import traceback
             traceback.print_exc()
             return False
@@ -140,11 +140,11 @@ class CombinedDetectionStereoController(BaseController):
         try:
             # Don't discover here, just return the current list
             # Discovery is handled by main controller
-            print(f"🔧 DEBUG: CombinedController.refresh_cameras() - current cameras: {self.available_cameras}")
+            print(f"DEBUG: CombinedController.refresh_cameras() - current cameras: {self.available_cameras}")
             return self.available_cameras
             
         except Exception as e:
-            print(f"❌ Error in refresh_cameras: {e}")
+            print(f"Error in refresh_cameras: {e}")
             return []
     
     def initialize_combined_plugin(self, detection_plugin_name: str, 
@@ -152,7 +152,7 @@ class CombinedDetectionStereoController(BaseController):
                                  config: Dict[str, Any] = None) -> bool:
         """Initialize the combined plugin with detection and stereo modules"""
         try:
-            print(f"🔧 DEBUG: Initializing combined plugin: {detection_plugin_name} + {stereo_plugin_name}")
+            print(f"DEBUG: Initializing combined plugin: {detection_plugin_name} + {stereo_plugin_name}")
             
             # Update configuration if provided
             if config:
@@ -167,7 +167,7 @@ class CombinedDetectionStereoController(BaseController):
                 raise ValueError(f"Detection plugin '{detection_plugin_name}' not found")
             
             detection_plugin_info = detection_plugins[detection_plugin_name]
-            print(f"🔧 DEBUG: Detection plugin info type: {type(detection_plugin_info)}")
+            print(f"DEBUG: Detection plugin info type: {type(detection_plugin_info)}")
             
             # Check for validation errors
             if hasattr(detection_plugin_info, 'validation_errors') and detection_plugin_info.validation_errors:
@@ -183,7 +183,7 @@ class CombinedDetectionStereoController(BaseController):
             
             # Instantiate the detection plugin
             detection_instance = detection_plugin_info.plugin_class(detection_config)
-            print(f"🔧 DEBUG: Created detection instance: {type(detection_instance)}")
+            print(f"DEBUG: Created detection instance: {type(detection_instance)}")
             
             if not self.combined_plugin.load_detection_plugin(detection_instance):
                 raise ValueError("Failed to load detection plugin into combined plugin")
@@ -194,7 +194,7 @@ class CombinedDetectionStereoController(BaseController):
                 raise ValueError(f"Stereo plugin '{stereo_plugin_name}' not found")
             
             stereo_plugin_info = stereo_plugins[stereo_plugin_name]
-            print(f"🔧 DEBUG: Stereo plugin info type: {type(stereo_plugin_info)}")
+            print(f"DEBUG: Stereo plugin info type: {type(stereo_plugin_info)}")
             
             # Check for validation errors
             if hasattr(stereo_plugin_info, 'validation_errors') and stereo_plugin_info.validation_errors:
@@ -210,7 +210,7 @@ class CombinedDetectionStereoController(BaseController):
             
             # Instantiate the stereo plugin
             stereo_instance = stereo_plugin_info.plugin_class(stereo_config)
-            print(f"🔧 DEBUG: Created stereo instance: {type(stereo_instance)}")
+            print(f"DEBUG: Created stereo instance: {type(stereo_instance)}")
             
             if not self.combined_plugin.load_stereo_plugin(stereo_instance):
                 raise ValueError("Failed to load stereo plugin into combined plugin")
@@ -219,11 +219,11 @@ class CombinedDetectionStereoController(BaseController):
             self.current_detection_plugin = detection_plugin_name
             self.current_stereo_plugin = stereo_plugin_name
             
-            print(f"✅ Combined plugin initialized: {detection_plugin_name} + {stereo_plugin_name}")
+            print(f"Combined plugin initialized: {detection_plugin_name} + {stereo_plugin_name}")
             return True
             
         except Exception as e:
-            print(f"❌ Failed to initialize combined plugin: {e}")
+            print(f"Failed to initialize combined plugin: {e}")
             import traceback
             traceback.print_exc()
             self.combined_plugin = None
@@ -234,15 +234,15 @@ class CombinedDetectionStereoController(BaseController):
         try:
             # Get available cameras from camera service directly
             available_cameras = self.camera_service.available_cameras
-            print(f"🔧 DEBUG: Available cameras from service: {available_cameras}")
-            print(f"🔧 DEBUG: Trying to set cameras: left={left_camera_id}, right={right_camera_id}")
+            print(f"DEBUG: Available cameras from service: {available_cameras}")
+            print(f"DEBUG: Trying to set cameras: left={left_camera_id}, right={right_camera_id}")
             
             # Validate cameras are available
             if left_camera_id not in available_cameras:
-                print(f"❌ Left camera {left_camera_id} not in available cameras: {available_cameras}")
+                print(f"Left camera {left_camera_id} not in available cameras: {available_cameras}")
                 return False
             if right_camera_id not in available_cameras:
-                print(f"❌ Right camera {right_camera_id} not in available cameras: {available_cameras}")
+                print(f"Right camera {right_camera_id} not in available cameras: {available_cameras}")
                 return False
             
             if left_camera_id == right_camera_id:
@@ -251,29 +251,29 @@ class CombinedDetectionStereoController(BaseController):
             self.left_camera_id = left_camera_id
             self.right_camera_id = right_camera_id
             
-            print(f"✅ Stereo cameras set: Left={left_camera_id}, Right={right_camera_id}")
+            print(f"Stereo cameras set: Left={left_camera_id}, Right={right_camera_id}")
             return True
             
         except Exception as e:
-            print(f"❌ Failed to set stereo cameras: {e}")
+            print(f"Failed to set stereo cameras: {e}")
             return False
     
     def start_live_processing(self) -> bool:
         """Start live stereo processing with object detection"""
         if not self.combined_plugin:
-            print("❌ Combined plugin not initialized")
+            print("Combined plugin not initialized")
             return False
         
         if self.left_camera_id is None or self.right_camera_id is None:
-            print("❌ Stereo cameras not configured")
+            print("Stereo cameras not configured")
             return False
         
         if self.is_processing:
-            print("⚠️ Already processing")
+            print("Already processing")
             return False
         
         try:
-            print(f"🔧 BEFORE ACCESS: left_id={repr(self.left_camera_id)}, right_id={repr(self.right_camera_id)}")
+            print(f"BEFORE ACCESS: left_id={repr(self.left_camera_id)}, right_id={repr(self.right_camera_id)}")
             # Request camera access
             left_success = self.camera_service.request_camera_access(
                 'combined_stereo_left', [self.left_camera_id]
@@ -283,10 +283,10 @@ class CombinedDetectionStereoController(BaseController):
             )
             
             if not (left_success and right_success):
-                print("❌ Failed to get camera access")
+                print("Failed to get camera access")
                 return False
             
-            print("🔧 DEBUG: About to start processing thread") 
+            print("DEBUG: About to start processing thread") 
             
             # Start processing thread
             self.stop_processing = False
@@ -294,11 +294,11 @@ class CombinedDetectionStereoController(BaseController):
             self.processing_thread.start()
             
             self.is_processing = True
-            print("✅ Started live combined processing")
+            print("Started live combined processing")
             return True
             
         except Exception as e:
-            print(f"❌ Failed to start live processing: {e}")
+            print(f"Failed to start live processing: {e}")
             return False
     
     def stop_live_processing(self):
@@ -316,10 +316,10 @@ class CombinedDetectionStereoController(BaseController):
             if self.right_camera_id is not None:
                 self.camera_service.release_camera_access(self.right_camera_id, 'combined_stereo_right')
             
-            print("✅ Stopped live processing")
+            print("Stopped live processing")
             
         except Exception as e:
-            print(f"⚠️ Error stopping processing: {e}")
+            print(f"Error stopping processing: {e}")
     
     def _processing_loop(self):
         """Main processing loop for live stereo + detection"""
@@ -356,7 +356,7 @@ class CombinedDetectionStereoController(BaseController):
                 time.sleep(0.033)  # ~30 FPS
                 
             except Exception as e:
-                print(f"❌ Processing loop error: {e}")
+                print(f"Processing loop error: {e}")
                 time.sleep(0.1)
     
     def _capture_stereo_frames(self) -> Optional[Tuple[np.ndarray, np.ndarray]]:
@@ -371,7 +371,7 @@ class CombinedDetectionStereoController(BaseController):
             return None
             
         except Exception as e:
-            print(f"❌ Frame capture error: {e}")
+            print(f"Frame capture error: {e}")
             return None
     
     def process_single_stereo_pair(self, left_image: np.ndarray, 
@@ -397,8 +397,114 @@ class CombinedDetectionStereoController(BaseController):
             return results
             
         except Exception as e:
-            print(f"❌ Error processing single pair: {e}")
+            print(f"Error processing single pair: {e}")
             return []
+        
+    def get_rectified_left_frame(self):
+        """Get the current rectified left frame for display alignment"""
+        try:
+            if not self.combined_plugin:
+                return None
+                
+            # Get current stereo frames
+            stereo_frames = self._capture_stereo_frames()
+            if stereo_frames is None:
+                return None
+                
+            left_frame, right_frame = stereo_frames
+            
+            # Get the stereo processor
+            stereo_processor = getattr(self.combined_plugin, 'stereo_processor', None)
+            if stereo_processor is None:
+                return None
+            
+            # Create stereo pair and rectify
+            from src.core.data_structures.image_data import StereoImagePair
+            from datetime import datetime
+            
+            stereo_pair = StereoImagePair(
+                left_image=left_frame,
+                right_image=right_frame,
+                timestamp=datetime.now(),
+                image_id=f"rectified_{int(time.time() * 1000)}"
+            )
+            
+            # Rectify and return left image
+            rectified_pair = stereo_processor.rectify_images(stereo_pair)
+            return rectified_pair.left_image
+            
+        except Exception as e:
+            print(f"Error getting rectified left frame: {e}")
+            return None
+
+        
+    def get_full_disparity_map(self):
+        """Get the full disparity map and the EXACT same rectified image used for computation"""
+        try:
+            if not self.combined_plugin:
+                print("DEBUG: No combined plugin available")
+                return None
+                
+            # Get current stereo frames
+            stereo_frames = self._capture_stereo_frames()
+            if stereo_frames is None:
+                print("DEBUG: No stereo frames available")
+                return None
+                
+            left_frame, right_frame = stereo_frames
+            print(f"DEBUG: Got stereo frames - left: {left_frame.shape}, right: {right_frame.shape}")
+            
+            # Get the stereo processor from combined plugin
+            stereo_processor = getattr(self.combined_plugin, 'stereo_processor', None)
+            if stereo_processor is None:
+                for attr_name in ['stereo_plugin', 'stereo_vision', 'stereo_module']:
+                    stereo_processor = getattr(self.combined_plugin, attr_name, None)
+                    if stereo_processor is not None:
+                        print(f"DEBUG: Found stereo processor as {attr_name}")
+                        break
+                
+                if stereo_processor is None:
+                    return None
+            
+            # Create stereo pair
+            from src.core.data_structures.image_data import StereoImagePair
+            from datetime import datetime
+            
+            stereo_pair = StereoImagePair(
+                left_image=left_frame,
+                right_image=right_frame,
+                timestamp=datetime.now(),
+                image_id=f"sync_disparity_{int(time.time() * 1000)}"
+            )
+            
+            # Rectify ONCE and use the same rectified image for both display and disparity
+            print("DEBUG: Rectifying stereo pair for synchronized processing...")
+            rectified_pair = stereo_processor.rectify_images(stereo_pair)
+            
+            # Compute disparity on the same rectified images
+            print("DEBUG: Computing disparity on synchronized rectified images...")
+            full_disparity = stereo_processor.compute_disparity(rectified_pair)
+            
+            if full_disparity is not None:
+                print(f"DEBUG: Synchronized processing complete:")
+                print(f"  Rectified left: {rectified_pair.left_image.shape}")
+                print(f"  Disparity map: {full_disparity.shape}")
+                
+                # Return both from the SAME rectification process
+                return {
+                    'disparity_map': full_disparity,
+                    'rectified_left_image': rectified_pair.left_image,
+                    'synchronized': True  # Flag to indicate this is from same process
+                }
+            else:
+                print("DEBUG: Failed to compute disparity")
+                return None
+                
+        except Exception as e:
+            print(f"Error getting synchronized disparity: {e}")
+            import traceback
+            traceback.print_exc()
+            return None
     
     def get_cropped_detection_images(self):
         """Get the current stereo images and detected regions"""
@@ -434,21 +540,21 @@ class CombinedDetectionStereoController(BaseController):
         """Load calibration into the stereo plugin"""
         try:
             if not self.combined_plugin or not self.combined_plugin.stereo_processor:
-                print("❌ Stereo plugin not loaded")
+                print("Stereo plugin not loaded")
                 return False
             
             # Load calibration into the underlying stereo plugin
             success = self.combined_plugin.stereo_processor.load_calibration(filepath)
             
             if success:
-                print(f"✅ Calibration loaded into combined stereo plugin: {filepath}")
+                print(f"Calibration loaded into combined stereo plugin: {filepath}")
             else:
-                print(f"❌ Failed to load calibration: {filepath}")
+                print(f"Failed to load calibration: {filepath}")
                 
             return success
             
         except Exception as e:
-            print(f"❌ Error loading calibration: {e}")
+            print(f"Error loading calibration: {e}")
             return False
     
     def get_combined_disparity_visualization(self) -> Optional[np.ndarray]:
@@ -466,7 +572,7 @@ class CombinedDetectionStereoController(BaseController):
             )
             
         except Exception as e:
-            print(f"❌ Error creating combined disparity visualization: {e}")
+            print(f"Error creating combined disparity visualization: {e}")
             return None
     
     def get_detection_with_depth_info(self) -> List[Dict[str, Any]]:
@@ -494,7 +600,7 @@ class CombinedDetectionStereoController(BaseController):
             return enhanced_detections
             
         except Exception as e:
-            print(f"❌ Error getting enhanced detections: {e}")
+            print(f"Error getting enhanced detections: {e}")
             return []
     
     def export_regional_results(self, filepath: str) -> bool:
@@ -514,11 +620,11 @@ class CombinedDetectionStereoController(BaseController):
             with open(filepath, 'w') as f:
                 json.dump(export_data, f, indent=2)
             
-            print(f"✅ Exported regional results to {filepath}")
+            print(f"Exported regional results to {filepath}")
             return True
             
         except Exception as e:
-            print(f"❌ Export failed: {e}")
+            print(f"Export failed: {e}")
             return False
     
     def get_processing_stats(self) -> Dict[str, Any]:
@@ -533,10 +639,10 @@ class CombinedDetectionStereoController(BaseController):
             if self.combined_plugin:
                 self.combined_plugin.config.update(new_config)
             
-            print("✅ Configuration updated")
+            print("Configuration updated")
             
         except Exception as e:
-            print(f"❌ Error updating configuration: {e}")
+            print(f"Error updating configuration: {e}")
     
     def get_available_detection_plugins(self) -> List[str]:
         """Get list of available detection plugins"""

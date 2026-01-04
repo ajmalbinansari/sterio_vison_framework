@@ -157,19 +157,19 @@ class YOLOv8SegmentationPlugin(ISegmentationDetector):
             if torch.backends.mps.is_available():
                 self.device_name = "mps"
                 self.actual_device = torch.device("mps")
-                self.logger.info("✅ Using Apple Silicon MPS acceleration")
+                self.logger.info(" Using Apple Silicon MPS acceleration")
             elif torch.cuda.is_available():
                 self.device_name = "cuda"
                 self.actual_device = torch.device("cuda")
-                self.logger.info("✅ Using CUDA acceleration")
+                self.logger.info(" Using CUDA acceleration")
             else:
                 self.device_name = "cpu"
                 self.actual_device = torch.device("cpu")
-                self.logger.info("📱 Using CPU (consider enabling MPS for M-series chips)")
+                self.logger.info("Using CPU (consider enabling MPS for M-series chips)")
         else:
             self.device_name = device_config
             self.actual_device = torch.device(device_config)
-            self.logger.info(f"🔧 Using configured device: {device_config}")
+            self.logger.info(f"Using configured device: {device_config}")
     
     def load_model(self, model_path: str) -> bool:
         """Load YOLOv8 segmentation model with proper validation"""
@@ -207,7 +207,7 @@ class YOLOv8SegmentationPlugin(ISegmentationDetector):
             
             # Get model info
             model_info = self._get_model_info()
-            self.logger.info(f"✅ Segmentation model loaded successfully:")
+            self.logger.info(f"Segmentation model loaded successfully:")
             self.logger.info(f"   Model: {model_info['model_name']}")
             self.logger.info(f"   Task: {self.model.task}")
             self.logger.info(f"   Classes: {model_info['num_classes']}")
@@ -503,10 +503,10 @@ class YOLOv8SegmentationPlugin(ISegmentationDetector):
         
         if warmup_times:
             avg_warmup_time = np.mean(warmup_times)
-            self.logger.info(f"✅ Segmentation warmup completed: {avg_warmup_time:.2f}ms average")
+            self.logger.info(f"Segmentation warmup completed: {avg_warmup_time:.2f}ms average")
             self.warmup_completed = True
         else:
-            self.logger.error("❌ Segmentation warmup failed")
+            self.logger.error("Segmentation warmup failed")
         
         # Force garbage collection for Apple Silicon
         if self.device_name == "mps":

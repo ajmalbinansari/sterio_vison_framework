@@ -43,18 +43,18 @@ class CalibrationView:
         self.capture_count_var = tk.StringVar(value="0 / 20")
         self.status_var = tk.StringVar(value="Select plugin and cameras to start")
         
-        # ✅ NEW: Plugin selection variables
+        # Plugin selection variables
         self.plugin_var = tk.StringVar()
         self.plugin_status_var = tk.StringVar(value="No plugin loaded")
         
-        print("🎯 CalibrationView initializing...")
+        print("CalibrationView initializing...")
         self.setup_calibration_ui()
-        print("✅ CalibrationView initialized")
+        print("CalibrationView initialized")
     
     def register_callback(self, event: str, callback: Callable) -> None:
         """Register callback for calibration events"""
         self.callbacks[event] = callback
-        print(f"📝 Registered calibration callback: {event}")
+        print(f"Registered calibration callback: {event}")
     
     def setup_calibration_ui(self) -> None:
         """Setup the calibration interface with scroll"""
@@ -95,8 +95,8 @@ class CalibrationView:
         self._create_results_panel(main_frame)
     
     def _create_plugin_selection_panel(self, parent: ttk.Frame) -> None:
-        """✅ NEW: Create plugin selection panel"""
-        plugin_frame = ttk.LabelFrame(parent, text="🔧 Calibration Plugin", padding="10")
+        """Create plugin selection panel"""
+        plugin_frame = ttk.LabelFrame(parent, text="Calibration Plugin", padding="10")
         plugin_frame.pack(fill=tk.X, pady=(0, 10))
         
         # Configure grid
@@ -109,10 +109,10 @@ class CalibrationView:
                                         width=30, state="readonly")
         self.plugin_combo.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(0, 10))
         
-        refresh_btn = ttk.Button(plugin_frame, text="🔄 Refresh", command=self._refresh_plugins)
+        refresh_btn = ttk.Button(plugin_frame, text="Refresh", command=self._refresh_plugins)
         refresh_btn.grid(row=0, column=2, padx=(0, 10))
         
-        load_btn = ttk.Button(plugin_frame, text="📥 Load Plugin", command=self._load_selected_plugin)
+        load_btn = ttk.Button(plugin_frame, text="Load Plugin", command=self._load_selected_plugin)
         load_btn.grid(row=0, column=3)
         
         # Plugin status
@@ -126,7 +126,7 @@ class CalibrationView:
     
     def _create_camera_setup_panel(self, parent: ttk.Frame) -> None:
         """Create camera setup and preview panel"""
-        camera_frame = ttk.LabelFrame(parent, text="📹 Stereo Camera Setup", padding="10")
+        camera_frame = ttk.LabelFrame(parent, text="Stereo Camera Setup", padding="10")
         camera_frame.pack(fill=tk.X, pady=(0, 10))
         
         # Configure grid expansion
@@ -158,7 +158,7 @@ class CalibrationView:
         self.right_camera_combo.pack(fill=tk.X, pady=(2, 0))
         
         # Camera detection button
-        detect_btn = ttk.Button(selection_frame, text="🔍 Detect Cameras", command=self._detect_cameras)
+        detect_btn = ttk.Button(selection_frame, text="Detect Cameras", command=self._detect_cameras)
         detect_btn.grid(row=1, column=0, columnspan=2, pady=(10, 0))
         
         # Fixed height preview frame
@@ -177,14 +177,14 @@ class CalibrationView:
         left_feed_frame.columnconfigure(0, weight=1)
         left_feed_frame.rowconfigure(0, weight=1)
         
-        self.left_video_label = tk.Label(left_feed_frame, 
-                                    text="🔍 Load plugin & detect cameras\nCamera feed will appear here", 
+        self.left_video_label = tk.Label(left_feed_frame,
+                                    text="Load plugin & detect cameras\nCamera feed will appear here",
                                     bg="black", fg="white", font=("Arial", 12),
                                     justify=tk.CENTER, width=50, height=15)
         self.left_video_label.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=5, pady=5)
         
         # Status below left video
-        self.left_pattern_status = ttk.Label(left_feed_frame, text="🔴 No plugin loaded", 
+        self.left_pattern_status = ttk.Label(left_feed_frame, text="No plugin loaded",
                                         foreground="red")
         self.left_pattern_status.grid(row=1, column=0, pady=(5, 0))
         
@@ -195,13 +195,13 @@ class CalibrationView:
         right_feed_frame.rowconfigure(0, weight=1)
         
         self.right_video_label = tk.Label(right_feed_frame,
-                                        text="🔍 Load plugin & detect cameras\nCamera feed will appear here",
+                                        text="Load plugin & detect cameras\nCamera feed will appear here",
                                         bg="black", fg="white", font=("Arial", 12),
                                         justify=tk.CENTER, width=50, height=15)
         self.right_video_label.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=5, pady=5)
         
         # Status below right video
-        self.right_pattern_status = ttk.Label(right_feed_frame, text="🔴 No plugin loaded",
+        self.right_pattern_status = ttk.Label(right_feed_frame, text="No plugin loaded",
                                             foreground="red")
         self.right_pattern_status.grid(row=1, column=0, pady=(5, 0))
         
@@ -211,7 +211,7 @@ class CalibrationView:
     
     def _create_controls_panel(self, parent: ttk.Frame) -> None:
         """Create calibration controls panel"""
-        controls_frame = ttk.LabelFrame(parent, text="🎯 Calibration Controls", padding="10")
+        controls_frame = ttk.LabelFrame(parent, text="Calibration Controls", padding="10")
         controls_frame.pack(fill=tk.X, pady=(0, 10))
         
         # Pattern and depth settings
@@ -268,27 +268,27 @@ class CalibrationView:
         buttons_frame = ttk.Frame(controls_frame)
         buttons_frame.pack(fill=tk.X)
         
-        self.start_preview_btn = ttk.Button(buttons_frame, text="📹 Start Preview", 
+        self.start_preview_btn = ttk.Button(buttons_frame, text="Start Preview",
                                           command=self._start_preview)
         self.start_preview_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.stop_preview_btn = ttk.Button(buttons_frame, text="⏹️ Stop Preview", 
+        self.stop_preview_btn = ttk.Button(buttons_frame, text="Stop Preview",
                                          command=self._stop_preview, state="disabled")
         self.stop_preview_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.capture_btn = ttk.Button(buttons_frame, text="📸 Capture Image Pair", 
+        self.capture_btn = ttk.Button(buttons_frame, text="Capture Image Pair",
                                     command=self._capture_image_pair, state="disabled")
         self.capture_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.test_pattern_btn = ttk.Button(buttons_frame, text="🔍 Test Pattern", 
+        self.test_pattern_btn = ttk.Button(buttons_frame, text="Test Pattern",
                                          command=self._test_pattern, state="disabled")
         self.test_pattern_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.calibrate_btn = ttk.Button(buttons_frame, text="🎯 Start Calibration", 
+        self.calibrate_btn = ttk.Button(buttons_frame, text="Start Calibration",
                                       command=self._start_calibration, state="disabled")
         self.calibrate_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.reset_btn = ttk.Button(buttons_frame, text="🔄 Reset", 
+        self.reset_btn = ttk.Button(buttons_frame, text="Reset",
                                   command=self._reset_capture)
         self.reset_btn.pack(side=tk.LEFT)
         
@@ -302,7 +302,7 @@ class CalibrationView:
     
     def _create_results_panel(self, parent: ttk.Frame) -> None:
         """Create calibration results panel"""
-        self.results_frame = ttk.LabelFrame(parent, text="🎯 Calibration Results", padding="10")
+        self.results_frame = ttk.LabelFrame(parent, text="Calibration Results", padding="10")
         # Initially hidden - will be shown after calibration
         
         # Create notebook for different result views
@@ -311,23 +311,23 @@ class CalibrationView:
         
         # Overview tab
         overview_frame = ttk.Frame(self.results_notebook, padding="10")
-        self.results_notebook.add(overview_frame, text="📊 Overview")
+        self.results_notebook.add(overview_frame, text="Overview")
         self._create_overview_tab(overview_frame)
         
         # Parameters tab
         params_frame = ttk.Frame(self.results_notebook, padding="10")
-        self.results_notebook.add(params_frame, text="📋 Parameters")
+        self.results_notebook.add(params_frame, text="Parameters")
         self._create_parameters_tab(params_frame)
         
         # Export controls
         export_frame = ttk.Frame(self.results_frame)
         export_frame.pack(fill=tk.X, pady=(10, 0))
         
-        ttk.Button(export_frame, text="💾 Save Calibration", 
+        ttk.Button(export_frame, text="Save Calibration",
                   command=self._save_calibration).pack(side=tk.LEFT, padx=(0, 10))
-        ttk.Button(export_frame, text="📋 Copy Parameters", 
+        ttk.Button(export_frame, text="Copy Parameters",
                   command=self._copy_parameters).pack(side=tk.LEFT, padx=(0, 10))
-        ttk.Button(export_frame, text="📄 Export Complete", 
+        ttk.Button(export_frame, text="Export Complete",
                   command=self._export_complete).pack(side=tk.LEFT)
     
     def _create_overview_tab(self, parent: ttk.Frame) -> None:
@@ -402,10 +402,10 @@ class CalibrationView:
         # Initially show placeholder text
         self.params_text.insert(tk.END, "Calibration parameters will appear here after calibration...")
     
-    # ✅ NEW: Plugin event handlers
+    # Plugin event handlers
     def _refresh_plugins(self):
         """Refresh available calibration plugins"""
-        print("🔄 DEBUG: _refresh_plugins() called in CalibrationView")
+        print("DEBUG: _refresh_plugins() called in CalibrationView")
         if 'refresh_plugins' in self.callbacks:
             self.callbacks['refresh_plugins']()
         self.update_status("Refreshing plugins...")
@@ -413,7 +413,7 @@ class CalibrationView:
     def _on_plugin_change(self, event):
         """Handle plugin selection change"""
         plugin_name = self.plugin_var.get()
-        print(f"🔧 DEBUG: Plugin selected: {plugin_name}")
+        print(f"DEBUG: Plugin selected: {plugin_name}")
         if plugin_name:
             self.update_plugin_status("Plugin selected - click Load Plugin")
     
@@ -459,7 +459,7 @@ class CalibrationView:
     def _load_selected_plugin(self):
         """Load the selected plugin"""
         plugin_name = self.plugin_var.get()
-        print(f"📥 DEBUG: Loading plugin: {plugin_name}")
+        print(f"DEBUG: Loading plugin: {plugin_name}")
         
         if not plugin_name:
             messagebox.showerror("Error", "Please select a plugin first")
@@ -468,21 +468,21 @@ class CalibrationView:
         if 'load_plugin' in self.callbacks:
             success = self.callbacks['load_plugin'](plugin_name)
             if success:
-                self.update_plugin_status(f"✅ {plugin_name} loaded", "green")
+                self.update_plugin_status(f"{plugin_name} loaded", "green")
                 self._update_ui_state()
                 
                 # Update camera feed placeholders
-                self.left_video_label.config(text="🔍 Detect cameras to start\nCamera feed will appear here")
-                self.right_video_label.config(text="🔍 Detect cameras to start\nCamera feed will appear here")
-                self.left_pattern_status.config(text="🟡 Plugin loaded", foreground="orange")
-                self.right_pattern_status.config(text="🟡 Plugin loaded", foreground="orange")
+                self.left_video_label.config(text="Detect cameras to start\nCamera feed will appear here")
+                self.right_video_label.config(text="Detect cameras to start\nCamera feed will appear here")
+                self.left_pattern_status.config(text="Plugin loaded", foreground="orange")
+                self.right_pattern_status.config(text="Plugin loaded", foreground="orange")
                 
-                # ✅ NEW: Auto-start preview if cameras are already selected
+                # Auto-start preview if cameras are already selected
                 if self._can_auto_start_preview():
                     self.left_video_label.after(300, self._start_preview)
                     
             else:
-                self.update_plugin_status("❌ Failed to load plugin", "red")
+                self.update_plugin_status("Failed to load plugin", "red")
             self._update_ui_state()
         else:
             messagebox.showerror("Error", "Plugin loading not available")
@@ -491,16 +491,16 @@ class CalibrationView:
     # Event handlers (existing ones remain the same)
     def _detect_cameras(self):
         """Detect available cameras with debugging"""
-        print("🔍 DEBUG: _detect_cameras() called in CalibrationView")
+        print("DEBUG: _detect_cameras() called in CalibrationView")
         
         if 'detect_cameras' in self.callbacks:
-            print("📞 DEBUG: Calling detect_cameras callback")
+            print("DEBUG: Calling detect_cameras callback")
             cameras = self.callbacks['detect_cameras']()
-            print(f"📊 DEBUG: Callback returned cameras: {cameras}")
+            print(f"DEBUG: Callback returned cameras: {cameras}")
             
             # Update dropdown lists
             camera_names = [f"Camera {i}" for i in cameras]
-            print(f"🎛️ DEBUG: Setting camera names: {camera_names}")
+            print(f"DEBUG: Setting camera names: {camera_names}")
             
             self.left_camera_combo['values'] = camera_names
             self.right_camera_combo['values'] = camera_names
@@ -509,36 +509,36 @@ class CalibrationView:
                 self.left_camera_combo.current(0)
                 self.right_camera_combo.current(1)
                 self.update_status("Cameras detected - Starting preview...")
-                print("✅ DEBUG: Set default camera selections")
-                
-                # ✅ NEW: Auto-start preview if plugin is loaded
+                print("DEBUG: Set default camera selections")
+
+                # Auto-start preview if plugin is loaded
                 if self._can_auto_start_preview():
                     self.left_video_label.after(500, self._start_preview)  # Small delay
                     
             elif len(camera_names) == 1:
                 self.left_camera_combo.current(0)
                 self.update_status("Only one camera detected - Need 2 cameras for stereo calibration")
-                print("⚠️ DEBUG: Only one camera available")
+                print("DEBUG: Only one camera available")
             else:
                 self.update_status("No cameras detected - Check permissions")
-                print("❌ DEBUG: No cameras detected")
+                print("DEBUG: No cameras detected")
             self._update_ui_state()
         else:
-            print("❌ DEBUG: No detect_cameras callback registered!")
+            print("DEBUG: No detect_cameras callback registered!")
             self.update_status("ERROR: No camera detection callback")
     
     def _on_left_camera_change(self, event):
         """Handle left camera selection change"""
         camera_selection = self.left_camera_var.get()
-        print(f"🎥 DEBUG: Left camera changed to: {camera_selection}")
+        print(f"DEBUG: Left camera changed to: {camera_selection}")
         if camera_selection and 'left_camera_changed' in self.callbacks:
             camera_id = int(camera_selection.split()[-1])
             self.callbacks['left_camera_changed'](camera_id)
         
-        # ✅ NEW: Auto-restart preview if currently running
+        # Auto-restart preview if currently running
         if self.is_previewing:
             self._restart_preview()
-        # ✅ NEW: Auto-start if both cameras selected and plugin loaded
+        # Auto-start if both cameras selected and plugin loaded
         elif self._can_auto_start_preview():
             self._start_preview()
         
@@ -547,15 +547,15 @@ class CalibrationView:
     def _on_right_camera_change(self, event):
         """Handle right camera selection change"""
         camera_selection = self.right_camera_var.get()
-        print(f"🎥 DEBUG: Right camera changed to: {camera_selection}")
+        print(f"DEBUG: Right camera changed to: {camera_selection}")
         if camera_selection and 'right_camera_changed' in self.callbacks:
             camera_id = int(camera_selection.split()[-1])
             self.callbacks['right_camera_changed'](camera_id)
         
-        # ✅ NEW: Auto-restart preview if currently running
+        # Auto-restart preview if currently running
         if self.is_previewing:
             self._restart_preview()
-        # ✅ NEW: Auto-start if both cameras selected and plugin loaded
+        # Auto-start if both cameras selected and plugin loaded
         elif self._can_auto_start_preview():
             self._start_preview()
         
@@ -563,14 +563,14 @@ class CalibrationView:
     
     def _restart_preview(self):
         """Restart preview with new camera selection"""
-        print("🔄 DEBUG: Restarting preview with new camera selection")
+        print("DEBUG: Restarting preview with new camera selection")
         self._stop_preview()
         # Small delay to ensure cleanup
         self.left_video_label.after(100, self._start_preview)
 
     def _can_auto_start_preview(self) -> bool:
         """Check if preview can be auto-started"""
-        plugin_loaded = bool(self.plugin_var.get() and "✅" in self.plugin_status_var.get())
+        plugin_loaded = bool(self.plugin_var.get() and "loaded" in self.plugin_status_var.get())
         both_cameras_selected = bool(self.left_camera_var.get() and self.right_camera_var.get() 
                                 and self.left_camera_var.get() != self.right_camera_var.get())
         
@@ -582,7 +582,7 @@ class CalibrationView:
         left_camera = self.left_camera_var.get()
         right_camera = self.right_camera_var.get()
         
-        print(f"🎬 DEBUG: Starting preview - Left: {left_camera}, Right: {right_camera}")
+        print(f"DEBUG: Starting preview - Left: {left_camera}, Right: {right_camera}")
         
         if not left_camera or not right_camera:
             messagebox.showerror("Error", "Please select both cameras")
@@ -595,109 +595,109 @@ class CalibrationView:
         if 'start_preview' in self.callbacks:
             left_id = int(left_camera.split()[-1])
             right_id = int(right_camera.split()[-1])
-            print(f"📞 DEBUG: Calling start_preview callback with IDs: {left_id}, {right_id}")
+            print(f"DEBUG: Calling start_preview callback with IDs: {left_id}, {right_id}")
             
             success = self.callbacks['start_preview'](left_id, right_id)
-            print(f"📊 DEBUG: start_preview callback returned: {success}")
+            print(f"DEBUG: start_preview callback returned: {success}")
             
             if success:
                 self.is_previewing = True
                 self._start_preview_thread()
                 self._update_ui_state()
                 self.update_status("Camera preview started")
-                print("✅ DEBUG: Preview started successfully")
+                print("DEBUG: Preview started successfully")
             else:
                 messagebox.showerror("Error", "Failed to start camera preview")
-                print("❌ DEBUG: Preview failed to start")
+                print("DEBUG: Preview failed to start")
         else:
-            print("❌ DEBUG: No start_preview callback registered!")
+            print("DEBUG: No start_preview callback registered!")
             messagebox.showerror("Error", "Camera service not available")
     
     def _stop_preview(self):
         """Stop camera preview"""
-        print("⏹️ DEBUG: Stopping preview")
+        print("DEBUG: Stopping preview")
         self.is_previewing = False
         
         if 'stop_preview' in self.callbacks:
             self.callbacks['stop_preview']()
-            print("📞 DEBUG: Called stop_preview callback")
+            print("DEBUG: Called stop_preview callback")
         
         # Clear video displays
-        self.left_video_label.config(image="", text="🔍 Detect cameras to restart\nCamera feed will appear here")
-        self.right_video_label.config(image="", text="🔍 Detect cameras to restart\nCamera feed will appear here")
+        self.left_video_label.config(image="", text="Detect cameras to restart\nCamera feed will appear here")
+        self.right_video_label.config(image="", text="Detect cameras to restart\nCamera feed will appear here")
         
         # Update status indicators
-        self.left_pattern_status.config(text="🔴 Preview stopped", foreground="red")
-        self.right_pattern_status.config(text="🔴 Preview stopped", foreground="red")
+        self.left_pattern_status.config(text="Preview stopped", foreground="red")
+        self.right_pattern_status.config(text="Preview stopped", foreground="red")
         
         self._update_ui_state()
         self.update_status("Camera preview stopped")
-        print("✅ DEBUG: Preview stopped")
+        print("DEBUG: Preview stopped")
     
     def _capture_image_pair(self):
         """Capture calibration image pair with enhanced debugging"""
-        print("📸 DEBUG: Capture image pair requested")
-        print(f"📸 DEBUG: Current plugin: {self.plugin_var.get()}")
-        print(f"📸 DEBUG: Previewing: {self.is_previewing}")
+        print("DEBUG: Capture image pair requested")
+        print(f"DEBUG: Current plugin: {self.plugin_var.get()}")
+        print(f"DEBUG: Previewing: {self.is_previewing}")
         
         if 'capture_image_pair' in self.callbacks:
             success = self.callbacks['capture_image_pair']()
-            print(f"📸 DEBUG: Capture callback returned: {success}")
+            print(f"DEBUG: Capture callback returned: {success}")
             
             if success:
                 self._update_capture_progress()
                 self.update_status("Image pair captured successfully")
-                print("✅ DEBUG: Image pair captured")
+                print("DEBUG: Image pair captured")
             else:
                 messagebox.showerror("Error", "Failed to capture image pair - check camera preview and plugin")
-                print("❌ DEBUG: Image pair capture failed")
+                print("DEBUG: Image pair capture failed")
         else:
-            print("❌ DEBUG: No capture_image_pair callback!")
+            print("DEBUG: No capture_image_pair callback!")
             messagebox.showerror("Error", "Capture functionality not available")
     
     def _test_pattern(self):
         """Test pattern detection"""
-        print("🔍 DEBUG: Test pattern requested")
+        print("DEBUG: Test pattern requested")
         if 'test_pattern' in self.callbacks:
             result = self.callbacks['test_pattern']()
-            print(f"📊 DEBUG: Pattern test result: {result}")
+            print(f"DEBUG: Pattern test result: {result}")
             
             # Show test results
             message = f"Pattern Detection Test Results:\n\n"
-            message += f"Left Camera: {'✅ DETECTED' if result.get('left_detected') else '❌ NOT FOUND'}\n"
-            message += f"Right Camera: {'✅ DETECTED' if result.get('right_detected') else '❌ NOT FOUND'}\n"
+            message += f"Left Camera: {'DETECTED' if result.get('left_detected') else 'NOT FOUND'}\n"
+            message += f"Right Camera: {'DETECTED' if result.get('right_detected') else 'NOT FOUND'}\n"
             message += f"\nPattern Points Expected: {result.get('pattern_points', 'N/A')}\n"
             message += f"Left Corners Found: {result.get('left_corners_count', 0)}\n"
             message += f"Right Corners Found: {result.get('right_corners_count', 0)}\n"
             
             if result.get('both_detected'):
-                messagebox.showinfo("Pattern Test - Success", message + "\n🎯 Ready for calibration!")
+                messagebox.showinfo("Pattern Test - Success", message + "\nReady for calibration!")
             else:
-                messagebox.showwarning("Pattern Test - Failed", message + "\n💡 Adjust lighting and pattern position.")
+                messagebox.showwarning("Pattern Test - Failed", message + "\nAdjust lighting and pattern position.")
         else:
-            print("❌ DEBUG: No test_pattern callback!")
+            print("DEBUG: No test_pattern callback!")
     
     def _start_calibration(self):
         """Start calibration process"""
-        print("🎯 DEBUG: Start calibration requested")
+        print("DEBUG: Start calibration requested")
         if 'start_calibration' in self.callbacks:
             config = {
                 'pattern': self._get_selected_pattern(),
                 'min_working_depth': self.min_depth_var.get(),
                 'max_working_depth': self.max_depth_var.get()
             }
-            print(f"📊 DEBUG: Calibration config: {config}")
+            print(f"DEBUG: Calibration config: {config}")
             
             success = self.callbacks['start_calibration'](config)
             if success:
                 self.update_status("Calibration started...")
                 self._update_ui_state()
-                print("✅ DEBUG: Calibration started")
+                print("DEBUG: Calibration started")
             else:
                 messagebox.showerror("Error", "Failed to start calibration")
-                print("❌ DEBUG: Calibration failed to start")
+                print("DEBUG: Calibration failed to start")
         else:
-            print("❌ DEBUG: No start_calibration callback!")
+            print("DEBUG: No start_calibration callback!")
     
     def _reset_capture(self):
         """Reset capture progress"""
@@ -711,7 +711,7 @@ class CalibrationView:
             self.results_frame.pack_forget()
             self._update_ui_state()
             self.update_status("Capture reset - ready to start over")
-            print("🔄 DEBUG: Capture reset")
+            print("DEBUG: Capture reset")
     
 
     
@@ -719,17 +719,17 @@ class CalibrationView:
     def _start_preview_thread(self):
         """Start preview thread"""
         if self.preview_thread and self.preview_thread.is_alive():
-            print("⚠️ DEBUG: Preview thread already running")
+            print("DEBUG: Preview thread already running")
             return
         
-        print("🧵 DEBUG: Starting preview thread")
+        print("DEBUG: Starting preview thread")
         self.preview_thread = threading.Thread(target=self._preview_loop, daemon=True)
         self.preview_thread.start()
-        print("✅ DEBUG: Preview thread started")
+        print("DEBUG: Preview thread started")
     
     def _preview_loop(self):
         """Preview loop running in background thread"""
-        print("🎬 DEBUG: Preview loop started")
+        print("DEBUG: Preview loop started")
         self.debug_frame_count = 0
         self.debug_callback_count = 0
         self.debug_last_update = time.time()
@@ -751,7 +751,7 @@ class CalibrationView:
                             current_time = time.time()
                             elapsed = current_time - self.debug_last_update
                             fps = 30 / elapsed if elapsed > 0 else 0
-                            print(f"📸 DEBUG: Frame {self.debug_frame_count}, FPS: {fps:.1f}")
+                            print(f"DEBUG: Frame {self.debug_frame_count}, FPS: {fps:.1f}")
                             self.debug_last_update = current_time
                         
                         # Update UI in main thread
@@ -759,25 +759,25 @@ class CalibrationView:
                     else:
                         # Debug no frames
                         if self.debug_callback_count % 60 == 0:  # Every 2 seconds
-                            print(f"⚠️ DEBUG: No frames received (attempt {self.debug_callback_count})")
+                            print(f"DEBUG: No frames received (attempt {self.debug_callback_count})")
                 else:
                     if self.debug_callback_count % 60 == 0:
-                        print("❌ DEBUG: No get_camera_frames callback available")
+                        print("DEBUG: No get_camera_frames callback available")
                 
                 time.sleep(1.0 / 30.0)  # 30 FPS
                 
             except Exception as e:
-                print(f"❌ DEBUG: Preview loop error: {e}")
+                print(f"DEBUG: Preview loop error: {e}")
                 import traceback
                 traceback.print_exc()
                 time.sleep(0.1)
         
-        print("🏁 DEBUG: Preview loop ended")
+        print("DEBUG: Preview loop ended")
     
     def _update_video_display(self, left_frame, right_frame):
         """Update video display with consistent sizing"""
         try:
-            print(f"🖼️ DEBUG: Updating video display - Left: {left_frame.shape}, Right: {right_frame.shape}")
+            print(f"DEBUG: Updating video display - Left: {left_frame.shape}, Right: {right_frame.shape}")
             
             # Use fixed size for both feeds (4:3 aspect ratio)
             target_size = (400, 300)
@@ -794,13 +794,13 @@ class CalibrationView:
             self.right_video_label.image = right_image  # Keep reference
             
             # Update status indicators
-            self.left_pattern_status.config(text="🟢 Live preview", foreground="green")
-            self.right_pattern_status.config(text="🟢 Live preview", foreground="green")
+            self.left_pattern_status.config(text="Live preview", foreground="green")
+            self.right_pattern_status.config(text="Live preview", foreground="green")
             
-            print("✅ DEBUG: Video display updated successfully")
+            print("DEBUG: Video display updated successfully")
             
         except Exception as e:
-            print(f"❌ DEBUG: Video display error: {e}")
+            print(f"DEBUG: Video display error: {e}")
             import traceback
             traceback.print_exc()
     
@@ -833,7 +833,7 @@ class CalibrationView:
             return photo
             
         except Exception as e:
-            print(f"❌ DEBUG: Frame conversion error: {e}")
+            print(f"DEBUG: Frame conversion error: {e}")
             return None
     
     def _get_selected_pattern(self) -> Dict[str, Any]:
@@ -862,12 +862,12 @@ class CalibrationView:
                 self.calibrate_btn.config(state="disabled")
     
     def _update_ui_state(self):
-        """✅ ENHANCED: Update UI button states"""
-        plugin_loaded = bool(self.plugin_var.get() and "✅" in self.plugin_status_var.get())
+        """Update UI button states"""
+        plugin_loaded = bool(self.plugin_var.get() and "loaded" in self.plugin_status_var.get())
         both_cameras_selected = bool(self.left_camera_var.get() and self.right_camera_var.get() 
                                    and self.left_camera_var.get() != self.right_camera_var.get())
         
-        print(f"🎛️ DEBUG: UI state - plugin loaded: {plugin_loaded}, cameras selected: {both_cameras_selected}, previewing: {self.is_previewing}")
+        print(f"DEBUG: UI state - plugin loaded: {plugin_loaded}, cameras selected: {both_cameras_selected}, previewing: {self.is_previewing}")
         
         # Preview buttons
         preview_ready = plugin_loaded and both_cameras_selected
@@ -884,41 +884,41 @@ class CalibrationView:
         elif not both_cameras_selected:
             self.update_status("Select left and right cameras")
     
-    # ✅ NEW: Public interface methods for plugin management
+    # Public interface methods for plugin management
     def update_plugin_list(self, plugins: List[str]) -> None:
         """Update available calibration plugins"""
-        print(f"🔧 DEBUG: CalibrationView.update_plugin_list() called with: {plugins}")
+        print(f"DEBUG: CalibrationView.update_plugin_list() called with: {plugins}")
         
         if not hasattr(self, 'plugin_combo'):
-            print("❌ DEBUG: plugin_combo not found!")
+            print("DEBUG: plugin_combo not found!")
             return
             
         self.plugin_combo['values'] = plugins
-        print(f"🔧 DEBUG: Set combo values to: {plugins}")
+        print(f"DEBUG: Set combo values to: {plugins}")
         
         if plugins:
             self.plugin_combo.current(0)
-            print(f"🔧 DEBUG: Set current selection to first plugin: {plugins[0]}")
+            print(f"DEBUG: Set current selection to first plugin: {plugins[0]}")
             self.update_plugin_status("Plugins available - select and load one")
         else:
-            print("⚠️ DEBUG: No plugins to set")
+            print("DEBUG: No plugins to set")
             self.update_plugin_status("No calibration plugins found", "red")
     
     def update_plugin_status(self, message: str, color: str = "orange") -> None:
         """Update plugin status message"""
         self.plugin_status_var.set(message)
         self.plugin_status_label.config(foreground=color)
-        print(f"🔧 DEBUG: Plugin status: {message}")
+        print(f"DEBUG: Plugin status: {message}")
     
     # Public interface methods (existing ones remain the same)
     def update_status(self, message: str) -> None:
         """Update status message"""
         self.status_var.set(message)
-        print(f"📋 DEBUG: Status updated: {message}")
+        print(f"DEBUG: Status updated: {message}")
     
     def show_calibration_results(self, results: Dict[str, Any]) -> None:
         """Show calibration results"""
-        print(f"📊 DEBUG: Showing calibration results: {results}")
+        print(f"DEBUG: Showing calibration results: {results}")
         
         # Update overview metrics
         reprojection = results.get('reprojection_error_pixels', results.get('reprojection_error', 0))
@@ -960,7 +960,7 @@ class CalibrationView:
         text = "=== Enhanced Calibration Results ===\n\n"
         
         # Quality metrics
-        text += "📊 QUALITY METRICS:\n"
+        text += "QUALITY METRICS:\n"
         reprojection = results.get('reprojection_error_pixels', results.get('reprojection_error', 0))
         baseline = results.get('baseline_distance_mm', results.get('baseline_distance', 0))
         text += f"  Reprojection Error: {reprojection:.4f} pixels\n"
@@ -971,7 +971,7 @@ class CalibrationView:
         # Camera parameters
         if 'camera_parameters' in results:
             cam_params = results['camera_parameters']
-            text += "📷 CAMERA PARAMETERS:\n"
+            text += "CAMERA PARAMETERS:\n"
             text += f"  Focal Length: fx={cam_params.get('fx', 0):.1f}, fy={cam_params.get('fy', 0):.1f}\n"
             text += f"  Principal Point: cx={cam_params.get('cx', 0):.1f}, cy={cam_params.get('cy', 0):.1f}\n"
             text += f"  Image Size: {cam_params.get('width', 0)}x{cam_params.get('height', 0)}\n\n"
@@ -981,8 +981,8 @@ class CalibrationView:
     
     def cleanup(self) -> None:
         """Cleanup resources"""
-        print("🧹 DEBUG: CalibrationView cleanup")
+        print("DEBUG: CalibrationView cleanup")
         self.is_previewing = False
         if self.preview_thread and self.preview_thread.is_alive():
             self.preview_thread.join(timeout=1.0)
-        print("✅ DEBUG: CalibrationView cleanup complete")
+        print("DEBUG: CalibrationView cleanup complete")

@@ -139,13 +139,13 @@ class ObjectDetectionView:
     def _on_plugin_change(self, event):
         """Handle plugin selection change with debug"""
         plugin_name = self.plugin_var.get()
-        print(f"🔍 DEBUG: Plugin selected: {plugin_name}")
+        print(f"DEBUG: Plugin selected: {plugin_name}")
         
         if plugin_name and 'plugin_selected' in self.callbacks:
-            print(f"🔍 DEBUG: Calling plugin_selected callback with {plugin_name}")
+            print(f"DEBUG: Calling plugin_selected callback with {plugin_name}")
             self.callbacks['plugin_selected'](plugin_name)
         else:
-            print("⚠️ DEBUG: No plugin_selected callback or no plugin name")
+            print("DEBUG: No plugin_selected callback or no plugin name")
     
     def _on_camera_change(self, event):
         """Handle camera selection change"""
@@ -153,73 +153,73 @@ class ObjectDetectionView:
     
     def _refresh_plugins(self):
         """Refresh available detection plugins"""
-        print("🔍 DEBUG: _refresh_plugins() called")
+        print("DEBUG: _refresh_plugins() called")
         if 'refresh_plugins' in self.callbacks:
             self.callbacks['refresh_plugins']()
         else:
-            print("❌ DEBUG: No refresh_plugins callback found")
+            print("DEBUG: No refresh_plugins callback found")
     
     def _detect_cameras(self):
         """Detect available cameras with debug output"""
-        print("🔍 DEBUG: _detect_cameras() called")
+        print("DEBUG: _detect_cameras() called")
         import platform
         
         available_cameras = []
         is_macos = platform.system() == "Darwin"
-        print(f"🔍 DEBUG: Running on {platform.system()}")
+        print(f"DEBUG: Running on {platform.system()}")
         
         # Use proper backend for macOS
         backend = cv2.CAP_AVFOUNDATION if is_macos else cv2.CAP_ANY
-        print(f"🔍 DEBUG: Using backend: {backend}")
+        print(f"DEBUG: Using backend: {backend}")
         
         for i in range(3):
-            print(f"🔍 DEBUG: Testing camera {i}...")
+            print(f"DEBUG: Testing camera {i}...")
             try:
                 cap = cv2.VideoCapture(i, backend)
-                print(f"🔍 DEBUG: VideoCapture({i}, {backend}) created")
+                print(f"DEBUG: VideoCapture({i}, {backend}) created")
                 
                 if cap.isOpened():
-                    print(f"🔍 DEBUG: Camera {i} opened successfully")
+                    print(f"DEBUG: Camera {i} opened successfully")
                     ret, frame = cap.read()
-                    print(f"🔍 DEBUG: cap.read() returned ret={ret}, frame shape={frame.shape if ret else 'None'}")
+                    print(f"DEBUG: cap.read() returned ret={ret}, frame shape={frame.shape if ret else 'None'}")
                     
                     if ret and frame is not None:
                         camera_name = f"Camera {i}"
                         available_cameras.append(camera_name)
-                        print(f"✅ DEBUG: Added {camera_name} to available_cameras")
+                        print(f"DEBUG: Added {camera_name} to available_cameras")
                     else:
-                        print(f"❌ DEBUG: Camera {i} opened but can't read frames")
+                        print(f"DEBUG: Camera {i} opened but can't read frames")
                     cap.release()
-                    print(f"🔍 DEBUG: Released camera {i}")
+                    print(f"DEBUG: Released camera {i}")
                 else:
-                    print(f"❌ DEBUG: Camera {i} failed to open")
+                    print(f"DEBUG: Camera {i} failed to open")
                     cap.release()
             except Exception as e:
-                print(f"❌ DEBUG: Exception testing camera {i}: {e}")
+                print(f"DEBUG: Exception testing camera {i}: {e}")
         
-        print(f"🔍 DEBUG: Final available_cameras list: {available_cameras}")
+        print(f"DEBUG: Final available_cameras list: {available_cameras}")
         
         # Update dropdown
         if available_cameras:
-            print(f"🔍 DEBUG: Setting combo values to: {available_cameras}")
+            print(f"DEBUG: Setting combo values to: {available_cameras}")
             self.camera_combo['values'] = available_cameras
             self.camera_combo.current(0)
-            print(f"🔍 DEBUG: Combo values after setting: {self.camera_combo['values']}")
+            print(f"DEBUG: Combo values after setting: {self.camera_combo['values']}")
             self.update_status("Cameras detected successfully")
-            print("✅ DEBUG: Camera detection successful")
+            print("DEBUG: Camera detection successful")
         else:
-            print("❌ DEBUG: No cameras found, setting 'No cameras found'")
+            print("DEBUG: No cameras found, setting 'No cameras found'")
             self.camera_combo['values'] = ["No cameras found"]
             self.update_status("No cameras detected")
         
-        print("🔍 DEBUG: _detect_cameras() completed")
+        print("DEBUG: _detect_cameras() completed")
     
     def _start_detection(self):
         """Start object detection with proper settings"""
         plugin_name = self.plugin_var.get()
         camera_selection = self.camera_var.get()
         
-        print(f"🔍 DEBUG: Starting detection with plugin={plugin_name}, camera={camera_selection}")
+        print(f"DEBUG: Starting detection with plugin={plugin_name}, camera={camera_selection}")
         
         if not plugin_name:
             self.update_status("Please select a detection plugin")
@@ -235,7 +235,7 @@ class ObjectDetectionView:
         except:
             cam_index = 0
         
-        print(f"🔍 DEBUG: Using camera index {cam_index}")
+        print(f"DEBUG: Using camera index {cam_index}")
         
         # Initialize camera with proper backend
         import platform
@@ -254,7 +254,7 @@ class ObjectDetectionView:
             self.camera = None
             return
         
-        print(f"✅ DEBUG: Camera working, frame shape: {test_frame.shape}")
+        print(f"DEBUG: Camera working, frame shape: {test_frame.shape}")
         
         # Start detection
         self.is_detecting = True
@@ -269,7 +269,7 @@ class ObjectDetectionView:
         
         # Configure plugin settings for bottle detection
         if 'detection_started' in self.callbacks:
-            print(f"🔍 DEBUG: Calling detection_started callback")
+            print(f"DEBUG: Calling detection_started callback")
             self.callbacks['detection_started'](plugin_name, cam_index)
         
         # Also update plugin settings for bottle detection
@@ -279,7 +279,7 @@ class ObjectDetectionView:
                 'target_classes': [39],  # COCO class 39 = bottle
                 'max_objects': self.max_objects_var.get()
             }
-            print(f"🔍 DEBUG: Updating detection settings: {settings}")
+            print(f"DEBUG: Updating detection settings: {settings}")
             self.callbacks['update_detection_settings'](settings)
     
     def _stop_detection(self):
@@ -317,17 +317,17 @@ class ObjectDetectionView:
             if 'detect_frame' in self.callbacks:
                 try:
                     detections = self.callbacks['detect_frame'](frame)
-                    print(f"🔍 DEBUG: Got {len(detections) if detections else 0} detections")
+                    print(f"DEBUG: Got {len(detections) if detections else 0} detections")
                     
                     if detections:
                         frame = self._draw_detections(frame, detections)
                         self._update_results(detections)
                 except Exception as e:
-                    print(f"❌ Detection error: {e}")
+                    print(f"Detection error: {e}")
                     import traceback
                     traceback.print_exc()
             else:
-                print("⚠️ DEBUG: No detect_frame callback registered")
+                print("DEBUG: No detect_frame callback registered")
             
             # Convert to display format
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)

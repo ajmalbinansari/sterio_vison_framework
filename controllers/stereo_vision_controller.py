@@ -53,14 +53,14 @@ class StereoVisionController(BaseController):
     def refresh_plugins(self) -> List[str]:
         """Refresh available stereo vision plugins"""
         try:
-            print("🔧 DEBUG: StereoVisionController.refresh_plugins() called")
+            print("DEBUG: StereoVisionController.refresh_plugins() called")
             stereo_plugins = self.model.get_available_plugins(ModuleType.STEREO_VISION)
-            print(f"🔧 DEBUG: Got stereo_plugins from model: {stereo_plugins}")
+            print(f"DEBUG: Got stereo_plugins from model: {stereo_plugins}")
             self.available_plugins = list(stereo_plugins.keys()) if stereo_plugins else []
-            print(f"🔧 DEBUG: Stereo vision plugins: {self.available_plugins}")
+            print(f"DEBUG: Stereo vision plugins: {self.available_plugins}")
             return self.available_plugins
         except Exception as e:
-            print(f"❌ Error refreshing stereo vision plugins: {e}")
+            print(f"Error refreshing stereo vision plugins: {e}")
             import traceback
             traceback.print_exc()
             return []
@@ -95,7 +95,7 @@ class StereoVisionController(BaseController):
             return False
             
         except Exception as e:
-            print(f"❌ Error loading stereo vision plugin: {e}")
+            print(f"Error loading stereo vision plugin: {e}")
             return False
     
     def load_calibration_from_file(self, calibration_file: str) -> bool:
@@ -114,7 +114,7 @@ class StereoVisionController(BaseController):
                 return True
             return False
         except Exception as e:
-            print(f"❌ Error loading calibration: {e}")
+            print(f"Error loading calibration: {e}")
             return False
     
     def use_calibration_from_module(self) -> bool:
@@ -222,7 +222,7 @@ class StereoVisionController(BaseController):
             return disparity_map
             
         except Exception as e:
-            print(f"❌ Error computing disparity: {e}")
+            print(f"Error computing disparity: {e}")
             return None
     
     def update_algorithm_parameters(self, params: Dict[str, Any]) -> None:
@@ -242,7 +242,7 @@ class StereoVisionController(BaseController):
                 self.plugin_instance._init_bm_matcher()
                 
         except Exception as e:
-            print(f"❌ Error updating parameters: {e}")
+            print(f"Error updating parameters: {e}")
     
     def export_disparity_map(self, filepath: str) -> bool:
         """Export current disparity map"""
@@ -256,7 +256,7 @@ class StereoVisionController(BaseController):
             cv2.imwrite(filepath, disparity_8bit)
             return True
         except Exception as e:
-            print(f"❌ Error exporting disparity map: {e}")
+            print(f"Error exporting disparity map: {e}")
             return False
     
     def export_point_cloud(self, filepath: str) -> bool:
@@ -297,7 +297,7 @@ class StereoVisionController(BaseController):
             return True
             
         except Exception as e:
-            print(f"❌ Error exporting point cloud: {e}")
+            print(f"Error exporting point cloud: {e}")
             return False
     
     def _save_ply(self, point_cloud: np.ndarray, filepath: str) -> None:
@@ -354,13 +354,13 @@ class StereoVisionController(BaseController):
             if success:
                 self.calibration_loaded = True
                 self._baseline_distance = calibration_results.baseline_distance
-                print(f"✅ Loaded calibration from module - baseline: {self._baseline_distance:.1f}mm")
+                print(f"Loaded calibration from module - baseline: {self._baseline_distance:.1f}mm")
                 return True
             
             return False
             
         except Exception as e:
-            print(f"❌ Error loading calibration from results: {e}")
+            print(f"Error loading calibration from results: {e}")
             return False
 
     def use_calibration_from_module(self) -> bool:

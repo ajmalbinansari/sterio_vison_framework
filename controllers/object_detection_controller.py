@@ -33,10 +33,10 @@ class ObjectDetectionController(BaseController):
         try:
             od_plugins = self.model.get_available_plugins(ModuleType.OBJECT_DETECTION)
             self.available_plugins = list(od_plugins.keys()) if od_plugins else []
-            print(f"🔍 Detection plugins: {self.available_plugins}")
+            print(f"Detection plugins: {self.available_plugins}")
             return self.available_plugins
         except Exception as e:
-            print(f"❌ Error refreshing detection plugins: {e}")
+            print(f"Error refreshing detection plugins: {e}")
             return []
     
     def load_plugin(self, plugin_name: str, config: Dict[str, Any] = None) -> bool:
@@ -62,7 +62,7 @@ class ObjectDetectionController(BaseController):
             return False
             
         except Exception as e:
-            print(f"❌ Error loading detection plugin: {e}")
+            print(f"Error loading detection plugin: {e}")
             return False
     
     def detect_objects(self, frame: np.ndarray) -> List:
@@ -80,7 +80,7 @@ class ObjectDetectionController(BaseController):
             return []
             
         except Exception as e:
-            print(f"❌ Detection error: {e}")
+            print(f"Detection error: {e}")
             return []
     
     def update_settings(self, settings: Dict[str, Any]) -> None:
@@ -96,4 +96,4 @@ class ObjectDetectionController(BaseController):
                 self.plugin_instance.set_target_classes(settings['target_classes'])
                 
         except Exception as e:
-            print(f"❌ Error updating settings: {e}")
+            print(f"Error updating settings: {e}")

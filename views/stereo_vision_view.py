@@ -58,14 +58,14 @@ class StereoVisionView:
         self.depth_range_var = tk.StringVar(value="--")
         self.fps_var = tk.StringVar(value="--")
         
-        print("🎯 StereoVisionView initializing...")
+        print("StereoVisionView initializing...")
         self.setup_stereo_vision_ui()
-        print("✅ StereoVisionView initialized")
+        print("StereoVisionView initialized")
     
     def register_callback(self, event: str, callback: Callable) -> None:
         """Register callback for stereo vision events"""
         self.callbacks[event] = callback
-        print(f"📝 Registered stereo vision callback: {event}")
+        print(f"Registered stereo vision callback: {event}")
     
     def setup_stereo_vision_ui(self) -> None:
         """Setup the stereo vision interface with scroll"""
@@ -106,7 +106,7 @@ class StereoVisionView:
     
     def _create_plugin_selection_panel(self, parent: ttk.Frame) -> None:
         """Create stereo vision plugin selection panel"""
-        plugin_frame = ttk.LabelFrame(parent, text="🔧 Stereo Vision Plugin", padding="10")
+        plugin_frame = ttk.LabelFrame(parent, text="Stereo Vision Plugin", padding="10")
         plugin_frame.pack(fill=tk.X, pady=(0, 10))
         
         plugin_frame.columnconfigure(1, weight=1)
@@ -118,10 +118,10 @@ class StereoVisionView:
                                         width=30, state="readonly")
         self.plugin_combo.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(0, 10))
         
-        refresh_btn = ttk.Button(plugin_frame, text="🔄 Refresh", command=self._refresh_plugins)
+        refresh_btn = ttk.Button(plugin_frame, text="Refresh", command=self._refresh_plugins)
         refresh_btn.grid(row=0, column=2, padx=(0, 10))
         
-        load_btn = ttk.Button(plugin_frame, text="📥 Load Plugin", command=self._load_selected_plugin)
+        load_btn = ttk.Button(plugin_frame, text="Load Plugin", command=self._load_selected_plugin)
         load_btn.grid(row=0, column=3)
         
         # Plugin status
@@ -135,7 +135,7 @@ class StereoVisionView:
     
     def _create_camera_calibration_panel(self, parent: ttk.Frame) -> None:
         """Create camera setup and calibration panel"""
-        camera_frame = ttk.LabelFrame(parent, text="📹 Camera Setup & Calibration", padding="10")
+        camera_frame = ttk.LabelFrame(parent, text="Camera Setup & Calibration", padding="10")
         camera_frame.pack(fill=tk.X, pady=(0, 10))
         
         # Camera selection row
@@ -155,7 +155,7 @@ class StereoVisionView:
         self.right_camera_combo.pack(side=tk.LEFT, padx=(5, 15))
         
         # Detect cameras button
-        detect_btn = ttk.Button(camera_row, text="🔍 Detect Cameras", command=self._detect_cameras)
+        detect_btn = ttk.Button(camera_row, text="Detect Cameras", command=self._detect_cameras)
         detect_btn.pack(side=tk.LEFT)
         
         # Calibration row
@@ -164,10 +164,10 @@ class StereoVisionView:
         
         ttk.Label(calibration_row, text="Calibration:").pack(side=tk.LEFT)
         
-        load_cal_btn = ttk.Button(calibration_row, text="📂 Load File", command=self._load_calibration_file)
+        load_cal_btn = ttk.Button(calibration_row, text="Load File", command=self._load_calibration_file)
         load_cal_btn.pack(side=tk.LEFT, padx=(5, 10))
         
-        use_cal_btn = ttk.Button(calibration_row, text="🎯 Use from Calibration Tab", command=self._use_calibration_module)
+        use_cal_btn = ttk.Button(calibration_row, text="Use from Calibration Tab", command=self._use_calibration_module)
         use_cal_btn.pack(side=tk.LEFT)
         
         # Calibration status
@@ -185,7 +185,7 @@ class StereoVisionView:
     
     def _create_algorithm_parameters_panel(self, parent: ttk.Frame) -> None:
         """Create algorithm parameters panel"""
-        params_frame = ttk.LabelFrame(parent, text="⚙️ Algorithm Parameters", padding="10")
+        params_frame = ttk.LabelFrame(parent, text="Algorithm Parameters", padding="10")
         params_frame.pack(fill=tk.X, pady=(0, 10))
         
         # Parameters grid
@@ -229,19 +229,19 @@ class StereoVisionView:
         control_frame = ttk.Frame(params_frame)
         control_frame.pack(fill=tk.X)
         
-        self.start_preview_btn = ttk.Button(control_frame, text="🎬 Start Preview", 
+        self.start_preview_btn = ttk.Button(control_frame, text="Start Preview",
                                           command=self._start_preview)
         self.start_preview_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.stop_preview_btn = ttk.Button(control_frame, text="⏹️ Stop Preview", 
+        self.stop_preview_btn = ttk.Button(control_frame, text="Stop Preview",
                                          command=self._stop_preview, state="disabled")
         self.stop_preview_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        self.compute_disparity_btn = ttk.Button(control_frame, text="📊 Compute Disparity", 
+        self.compute_disparity_btn = ttk.Button(control_frame, text="Compute Disparity",
                                               command=self._compute_disparity, state="disabled")
         self.compute_disparity_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        apply_params_btn = ttk.Button(control_frame, text="⚙️ Apply Parameters", 
+        apply_params_btn = ttk.Button(control_frame, text="Apply Parameters",
                                      command=self._apply_parameters)
         apply_params_btn.pack(side=tk.LEFT)
         
@@ -252,7 +252,7 @@ class StereoVisionView:
     
     def _create_preview_panel(self, parent: ttk.Frame) -> None:
         """Create stereo preview and disparity visualization panel"""
-        preview_frame = ttk.LabelFrame(parent, text="📺 Stereo Preview & Disparity Map", padding="10")
+        preview_frame = ttk.LabelFrame(parent, text="Stereo Preview & Disparity Map", padding="10")
         preview_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
         
         # Video feeds container
@@ -272,8 +272,8 @@ class StereoVisionView:
         left_frame.columnconfigure(0, weight=1)
         left_frame.rowconfigure(0, weight=1)
         
-        self.left_video_label = tk.Label(left_frame, 
-                                   text="🔍 Load plugin & setup cameras\nLeft camera feed", 
+        self.left_video_label = tk.Label(left_frame,
+                                   text="Load plugin & setup cameras\nLeft camera feed",
                                    bg="black", fg="white", font=("Arial", 10),
                                    justify=tk.CENTER, width=30, height=12)
         self.left_video_label.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=2, pady=2)
@@ -285,7 +285,7 @@ class StereoVisionView:
         right_frame.rowconfigure(0, weight=1)
         
         self.right_video_label = tk.Label(right_frame,
-                                    text="🔍 Load plugin & setup cameras\nRight camera feed",
+                                    text="Load plugin & setup cameras\nRight camera feed",
                                     bg="black", fg="white", font=("Arial", 10),
                                     justify=tk.CENTER, width=30, height=12)
         self.right_video_label.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=2, pady=2)
@@ -297,7 +297,7 @@ class StereoVisionView:
         disparity_frame.rowconfigure(0, weight=1)
         
         self.disparity_label = tk.Label(disparity_frame,
-                                       text="📊 Compute disparity\nDisparity visualization",
+                                       text="Compute disparity\nDisparity visualization",
                                        bg="black", fg="white", font=("Arial", 10),
                                        justify=tk.CENTER, width=30, height=12)
         self.disparity_label.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=2, pady=2)
@@ -329,7 +329,7 @@ class StereoVisionView:
     
     def _create_results_panel(self, parent: ttk.Frame) -> None:
         """Create results and export panel"""
-        results_frame = ttk.LabelFrame(parent, text="📊 Results & Export", padding="10")
+        results_frame = ttk.LabelFrame(parent, text="Results & Export", padding="10")
         results_frame.pack(fill=tk.X)
         
         # Statistics display
@@ -367,11 +367,11 @@ class StereoVisionView:
         export_frame = ttk.Frame(results_frame)
         export_frame.pack(fill=tk.X)
         
-        ttk.Button(export_frame, text="💾 Save Disparity Map", 
+        ttk.Button(export_frame, text="Save Disparity Map",
                   command=self._save_disparity).pack(side=tk.LEFT, padx=(0, 10))
-        ttk.Button(export_frame, text="📋 Export Point Cloud", 
+        ttk.Button(export_frame, text="Export Point Cloud",
                   command=self._export_point_cloud).pack(side=tk.LEFT, padx=(0, 10))
-        ttk.Button(export_frame, text="📄 Export Settings", 
+        ttk.Button(export_frame, text="Export Settings",
                   command=self._export_settings).pack(side=tk.LEFT)
         
         # Status
@@ -385,7 +385,7 @@ class StereoVisionView:
     # Event handlers
     def _refresh_plugins(self):
         """Refresh available stereo vision plugins"""
-        print("🔄 DEBUG: _refresh_plugins() called in StereoVisionView")
+        print("DEBUG: _refresh_plugins() called in StereoVisionView")
         if 'refresh_plugins' in self.callbacks:
             self.callbacks['refresh_plugins']()
         self.update_status("Refreshing plugins...")
@@ -393,14 +393,14 @@ class StereoVisionView:
     def _on_plugin_change(self, event):
         """Handle plugin selection change"""
         plugin_name = self.plugin_var.get()
-        print(f"🔧 DEBUG: Plugin selected: {plugin_name}")
+        print(f"DEBUG: Plugin selected: {plugin_name}")
         if plugin_name:
             self.update_plugin_status("Plugin selected - click Load Plugin")
     
     def _load_selected_plugin(self):
         """Load the selected plugin"""
         plugin_name = self.plugin_var.get()
-        print(f"📥 DEBUG: Loading plugin: {plugin_name}")
+        print(f"DEBUG: Loading plugin: {plugin_name}")
         
         if not plugin_name:
             messagebox.showerror("Error", "Please select a plugin first")
@@ -409,21 +409,21 @@ class StereoVisionView:
         if 'load_plugin' in self.callbacks:
             success = self.callbacks['load_plugin'](plugin_name)
             if success:
-                self.update_plugin_status(f"✅ {plugin_name} loaded", "green")
+                self.update_plugin_status(f"{plugin_name} loaded", "green")
                 self._update_ui_state()
             else:
-                self.update_plugin_status("❌ Failed to load plugin", "red")
+                self.update_plugin_status("Failed to load plugin", "red")
         else:
             messagebox.showerror("Error", "Plugin loading not available")
     
     def _detect_cameras(self):
         """Detect available cameras"""
-        print("🔍 DEBUG: _detect_cameras() called in StereoVisionView")
+        print("DEBUG: _detect_cameras() called in StereoVisionView")
         
         if 'detect_cameras' in self.callbacks:
             try:
                 cameras = self.callbacks['detect_cameras']()
-                print(f"📊 DEBUG: Available cameras: {cameras}")
+                print(f"DEBUG: Available cameras: {cameras}")
                 
                 camera_names = [f"Camera {i}" for i in cameras]
                 
@@ -443,7 +443,7 @@ class StereoVisionView:
                 self._update_ui_state()
                 
             except Exception as e:
-                print(f"❌ DEBUG: Error in camera detection: {e}")
+                print(f"DEBUG: Error in camera detection: {e}")
                 self.update_status("Error detecting cameras")
         else:
             self.update_status("Camera detection not available")
@@ -458,17 +458,17 @@ class StereoVisionView:
         if filename and 'load_calibration_file' in self.callbacks:
             success = self.callbacks['load_calibration_file'](filename)
             if success:
-                self.update_calibration_status("✅ Calibration loaded from file", "green")
+                self.update_calibration_status("Calibration loaded from file", "green")
                 self._update_ui_state()
             else:
-                self.update_calibration_status("❌ Failed to load calibration", "red")
+                self.update_calibration_status("Failed to load calibration", "red")
     
     def _use_calibration_module(self):
         """Use calibration from calibration module"""
         if 'use_calibration_module' in self.callbacks:
             success = self.callbacks['use_calibration_module']()
             if success:
-                self.update_calibration_status("✅ Using calibration from module", "green")
+                self.update_calibration_status("Using calibration from module", "green")
                 self._update_ui_state()
             else:
                 messagebox.showinfo("Info", "No calibration available from calibration module")
@@ -512,9 +512,9 @@ class StereoVisionView:
             self.callbacks['stop_stereo_preview']()
         
         # Clear displays
-        self.left_video_label.config(image="", text="🔍 Setup cameras to restart\nLeft camera feed")
-        self.right_video_label.config(image="", text="🔍 Setup cameras to restart\nRight camera feed")
-        self.disparity_label.config(image="", text="📊 Compute disparity\nDisparity visualization")
+        self.left_video_label.config(image="", text="Setup cameras to restart\nLeft camera feed")
+        self.right_video_label.config(image="", text="Setup cameras to restart\nRight camera feed")
+        self.disparity_label.config(image="", text="Compute disparity\nDisparity visualization")
         
         self._update_ui_state()
         self.update_status("Stereo preview stopped")
@@ -551,7 +551,7 @@ class StereoVisionView:
                     self.disparity_label.after(0, lambda: self._update_statistics(stats))
             
         except Exception as e:
-            print(f"❌ Disparity computation error: {e}")
+            print(f"Disparity computation error: {e}")
         finally:
             self.disparity_label.after(0, lambda: setattr(self, 'is_processing', False))
             self.disparity_label.after(0, self._update_ui_state)
@@ -686,12 +686,12 @@ class StereoVisionView:
                             # Update displays in main thread
                             self.left_video_label.after(0, lambda: self._update_stereo_display(left_frame, right_frame))
                     else:
-                        print("⚠️ DEBUG: No valid frames received")
+                        print("DEBUG: No valid frames received")
                 
                 time.sleep(1.0 / 30.0)  # 30 FPS
                 
             except Exception as e:
-                print(f"❌ Preview loop error: {e}")
+                print(f"Preview loop error: {e}")
                 time.sleep(0.1)
     
     def _update_stereo_display(self, left_frame, right_frame):
@@ -699,14 +699,14 @@ class StereoVisionView:
         try:
             # Fix: Properly check if frames are valid
             if left_frame is None or right_frame is None:
-                print("⚠️ DEBUG: One or both frames are None")
+                print("DEBUG: One or both frames are None")
                 return
                 
             if left_frame.size == 0 or right_frame.size == 0:
-                print("⚠️ DEBUG: One or both frames are empty")
+                print("DEBUG: One or both frames are empty")
                 return
                 
-            print(f"🖼️ DEBUG: Updating video display - Left: {left_frame.shape}, Right: {right_frame.shape}")
+            print(f"DEBUG: Updating video display - Left: {left_frame.shape}, Right: {right_frame.shape}")
             
             target_size = (320, 240)
             
@@ -720,12 +720,12 @@ class StereoVisionView:
                 self.right_video_label.config(image=right_image, text="")
                 self.right_video_label.image = right_image
                 
-                print("✅ DEBUG: Video display updated successfully")
+                print("DEBUG: Video display updated successfully")
             else:
-                print("❌ DEBUG: Failed to convert frames to images")
+                print("DEBUG: Failed to convert frames to images")
                 
         except Exception as e:
-            print(f"❌ DEBUG: Video display error: {e}")
+            print(f"DEBUG: Video display error: {e}")
             import traceback
             traceback.print_exc()
     
@@ -774,10 +774,10 @@ class StereoVisionView:
                 valid_count = np.sum(disparity_map > 0)
                 total_pixels = disparity_map.size
                 valid_percent = (valid_count / total_pixels) * 100
-                print(f"📊 Valid pixels: {valid_percent:.1f}% ({valid_count}/{total_pixels})")
+                print(f"Valid pixels: {valid_percent:.1f}% ({valid_count}/{total_pixels})")
             
         except Exception as e:
-            print(f"❌ Disparity display error: {e}")
+            print(f"Disparity display error: {e}")
             import traceback
             traceback.print_exc()
     
@@ -804,7 +804,7 @@ class StereoVisionView:
             return ImageTk.PhotoImage(pil_image)
             
         except Exception as e:
-            print(f"❌ Frame conversion error: {e}")
+            print(f"Frame conversion error: {e}")
             return None
     
     def _update_statistics(self, stats):
@@ -819,8 +819,8 @@ class StereoVisionView:
     
     def _update_ui_state(self):
         """Update UI button states"""
-        plugin_loaded = bool(self.plugin_var.get() and "✅" in self.plugin_status_var.get())
-        calibration_loaded = "✅" in self.calibration_status_var.get()
+        plugin_loaded = bool(self.plugin_var.get() and "loaded" in self.plugin_status_var.get())
+        calibration_loaded = "loaded" in self.calibration_status_var.get().lower()
         cameras_selected = bool(self.left_camera_var.get() and self.right_camera_var.get() 
                                and self.left_camera_var.get() != self.right_camera_var.get())
         
@@ -835,7 +835,7 @@ class StereoVisionView:
     # Public interface methods
     def update_plugin_list(self, plugins: List[str]) -> None:
         """Update available stereo vision plugins"""
-        print(f"🔧 DEBUG: Updating plugin list: {plugins}")
+        print(f"DEBUG: Updating plugin list: {plugins}")
         self.plugin_combo['values'] = plugins
         if plugins:
             self.plugin_combo.current(0)

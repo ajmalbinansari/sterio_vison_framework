@@ -39,14 +39,14 @@ class CalibrationController(BaseController):
     def refresh_plugins(self) -> List[str]:
         """Refresh available calibration plugins"""
         try:
-            print("🔧 DEBUG: CalibrationController.refresh_plugins() called")
+            print("DEBUG: CalibrationController.refresh_plugins() called")
             cal_plugins = self.model.get_available_plugins(ModuleType.CALIBRATION)
-            print(f"🔧 DEBUG: Got cal_plugins from model: {cal_plugins}")
+            print(f"DEBUG: Got cal_plugins from model: {cal_plugins}")
             self.available_plugins = list(cal_plugins.keys()) if cal_plugins else []
-            print(f"🔧 DEBUG: Calibration plugins: {self.available_plugins}")
+            print(f"DEBUG: Calibration plugins: {self.available_plugins}")
             return self.available_plugins
         except Exception as e:
-            print(f"❌ Error refreshing calibration plugins: {e}")
+            print(f"Error refreshing calibration plugins: {e}")
             import traceback
             traceback.print_exc()
             return []
@@ -80,7 +80,7 @@ class CalibrationController(BaseController):
             return False
             
         except Exception as e:
-            print(f"❌ Error loading calibration plugin: {e}")
+            print(f"Error loading calibration plugin: {e}")
             return False
     
     def set_cameras(self, left_id: int, right_id: int) -> None:
@@ -151,7 +151,7 @@ class CalibrationController(BaseController):
                 return success
             return False
         except Exception as e:
-            print(f"❌ Error saving calibration: {e}")
+            print(f"Error saving calibration: {e}")
             return False
 
     def get_calibration_summary(self) -> Optional[Dict[str, Any]]:
@@ -177,7 +177,7 @@ class CalibrationController(BaseController):
                 return results.save(Path(filepath))
             return False
         except Exception as e:
-            print(f"❌ Error exporting calibration: {e}")
+            print(f"Error exporting calibration: {e}")
             return False
 
     def _store_shared_calibration(self, results):
@@ -214,13 +214,13 @@ class CalibrationController(BaseController):
                 stereo_pair.left_image = cv2.resize(stereo_pair.left_image, target_size)
                 stereo_pair.right_image = cv2.resize(stereo_pair.right_image, target_size)
                 
-                print(f"✅ After resize: L={stereo_pair.left_image.shape} R={stereo_pair.right_image.shape}")
+                print(f"After resize: L={stereo_pair.left_image.shape} R={stereo_pair.right_image.shape}")
                 
                 return self.plugin_instance.add_calibration_image(stereo_pair)
             return False
             
         except Exception as e:
-            print(f"❌ Capture error: {e}")
+            print(f"Capture error: {e}")
             return False
     
     def test_pattern(self) -> Dict[str, Any]:

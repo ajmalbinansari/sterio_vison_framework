@@ -15,7 +15,7 @@ class PluginController(BaseController):
     def initialize(self) -> bool:
         """Initialize plugin controller"""
         success = self.discover_plugins()
-        print(f"🔧 DEBUG: Plugin controller initialized, discovery success: {success}")
+        print(f"DEBUG: Plugin controller initialized, discovery success: {success}")
         return success
     
     def cleanup(self) -> None:
@@ -26,12 +26,12 @@ class PluginController(BaseController):
     def discover_plugins(self) -> bool:
         """Discover all plugins"""
         try:
-            print("🔧 DEBUG: Starting main plugin discovery...")
+            print("DEBUG: Starting main plugin discovery...")
             discovery_result = self.model.refresh_plugins()
-            print(f"🔧 DEBUG: Main plugin discovery result: {discovery_result}")
+            print(f"DEBUG: Main plugin discovery result: {discovery_result}")
             return discovery_result is not None
         except Exception as e:
-            print(f"❌ Plugin discovery error: {e}")
+            print(f"Plugin discovery error: {e}")
             return False
     
     def get_all_plugins(self) -> Dict[str, Any]:
